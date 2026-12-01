@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>درع المالية</title>
+<link rel="icon" href="/static/logo.png">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/app.css?v=3">
+<link rel="stylesheet" href="/static/shield.css?v=3">
+</head>
+<body class="shield">
+<header class="topbar">
+  <div class="brand">
+    <img src="/static/logo.png" alt="" class="logo">
+    <div>
+      <div class="brand-title" data-i18n="org"></div>
+      <div class="brand-sub" data-i18n="orgSub"></div>
+    </div>
+  </div>
+  <nav class="tabs" aria-label="Sections">
+    <a href="/" data-i18n="navMonitor"></a>
+    <a href="/shield" class="on" aria-current="page" data-i18n="navShield"></a>
+  </nav>
+  <div class="top-actions">
+    <button class="btn icon" id="lang" title="Language">EN</button>
+    <button class="btn icon" id="theme" aria-label="Appearance" title="Appearance">
+      <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></svg>
+    </button>
+    <div class="menu">
+      <button class="btn icon" id="exportBtn" aria-label="Export" title="Export">
+        <svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>
+      </button>
+      <div class="menu-pop" id="exportPop" hidden>
+        <a href="/api/shield/blocklist.txt" data-i18n="expBlock"></a>
+        <a href="/api/shield/rpz" data-i18n="expRpz"></a>
+      </div>
+    </div>
+    <button class="btn primary" id="scanBtn"><span class="dot"></span><span data-i18n="scan"></span></button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="page-head">
+    <div>
+      <h1 class="t-large" data-i18n="heading"></h1>
+      <div class="sub" data-i18n="subtitle"></div>
+    </div>
+  </div>
+
+  <section class="card checker">
+    <div>
+      <h2 class="t-title" data-i18n="checkTitle"></h2>
+      <div class="hint" data-i18n="checkHint"></div>
+    </div>
+    <form id="checkForm" class="check-row">
+      <div class="field">
+        <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="checkUrl" type="text" dir="ltr" placeholder="mofrefundegypt.com" autocomplete="off" spellcheck="false" aria-label="URL">
+      </div>
+      <button class="btn primary" id="checkBtn" data-i18n="checkBtn"></button>
+    </form>
+    <div id="checkResult" aria-live="polite"></div>
+  </section>
+
+  <section class="kpis k6" id="kpis" aria-label="Summary"></section>
+  <section class="scanline" id="scanLine"></section>
+
+  <section class="group">
+    <div class="group-head">
+      <h2 class="t-title" data-i18n="sites"></h2>
+      <div class="chips" id="statusChips" role="group"></div>
+    </div>
+    <div class="card">
+      <input type="search" id="q" class="search" data-i18n-ph="search">
+      <div class="table-wrap">
+        <table class="sites">
+          <thead><tr>
+            <th data-i18n="thDomain"></th><th data-i18n="thStatus"></th><th data-i18n="thScore"></th>
+            <th data-i18n="thSource"></th><th data-i18n="thSeen"></th><th data-i18n="thUp"></th><th data-i18n="thReports"></th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="group">
+    <div class="group-head"><h2 class="t-title" data-i18n="warnTitle"></h2><button class="btn plain" id="copyWarn" data-i18n="copy"></button></div>
+    <div class="card"><p id="warnText" class="warn-text"></p></div>
+  </section>
+
+  <footer class="foot" data-i18n="footnote"></footer>
+</main>
+
+<aside class="drawer" id="drawer" aria-label="Site details">
+  <div class="drawer-inner" id="drawerBody"></div>
+</aside>
+<div class="scrim" id="scrim"></div>
+<div class="toast" id="toast" hidden></div>
+<script src="/static/shield.js?v=3"></script>
+</body>
+</html>

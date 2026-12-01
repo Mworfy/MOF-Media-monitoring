@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>MoF Media Monitor</title>
+<link rel="icon" href="/static/logo.png">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/app.css?v=3">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <img src="/static/logo.png" alt="" class="logo">
+    <div>
+      <div class="brand-title" data-i18n="org"></div>
+      <div class="brand-sub" data-i18n="orgSub"></div>
+    </div>
+  </div>
+  <nav class="tabs" aria-label="Sections">
+    <a href="/" class="on" aria-current="page" data-i18n="navMonitor"></a>
+    <a href="/shield" data-i18n="navShield"></a>
+  </nav>
+  <div class="top-actions">
+    <button class="btn icon" id="lang" title="Language">EN</button>
+    <button class="btn icon" id="theme" aria-label="Appearance" title="Appearance">
+      <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></svg>
+    </button>
+    <div class="menu">
+      <button class="btn icon" id="exportBtn" aria-label="Export" title="Export">
+        <svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>
+      </button>
+      <div class="menu-pop" id="exportPop" hidden>
+        <a id="expCsv" data-i18n="exportCsv"></a>
+        <a id="expJson" data-i18n="exportJson"></a>
+      </div>
+    </div>
+    <button class="btn primary" id="runBtn"><span class="dot"></span><span data-i18n="run"></span></button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="page-head">
+    <div>
+      <h1 class="t-large" data-i18n="heading"></h1>
+      <div class="sub" data-i18n="subtitle"></div>
+    </div>
+    <div class="seg" id="period" role="group">
+      <button data-days="1" data-i18n="p1"></button>
+      <button data-days="7" class="on" data-i18n="p7"></button>
+      <button data-days="30" data-i18n="p30"></button>
+    </div>
+  </div>
+
+  <section class="sources" id="sources" aria-label="Sources"></section>
+
+  <section class="card report-card">
+    <div class="rc-main">
+      <div class="rc-icon" aria-hidden="true">
+        <svg class="i" viewBox="0 0 24 24"><path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
+      </div>
+      <div>
+        <h2 class="t-title" data-i18n="reportTitle"></h2>
+        <div class="hint" id="reportHint"></div>
+      </div>
+    </div>
+    <div class="rc-actions">
+      <select id="reportList" aria-label="Report date"></select>
+      <a class="btn ghost" id="reportOpen" target="_blank" data-i18n="reportOpen"></a>
+      <button class="btn primary" id="reportGen" data-i18n="reportGen"></button>
+    </div>
+  </section>
+
+  <section class="sentbar" id="sentBar" aria-label="Sentiment filter"></section>
+
+  <section class="kpis" id="kpis" aria-label="Summary"></section>
+
+  <section class="group">
+    <div class="group-head"><h2 class="t-title" data-i18n="volume"></h2><div class="legend" id="tlLegend"></div></div>
+    <div class="card"><div id="timeline" class="chart"></div></div>
+  </section>
+
+  <div class="grid2">
+    <section class="group">
+      <div class="group-head"><h2 class="t-title" data-i18n="topics"></h2><div class="legend" id="topicLegend"></div></div>
+      <div class="card" style="flex:1"><div id="topicChart"></div></div>
+    </section>
+    <section class="group">
+      <div class="group-head"><h2 class="t-title" data-i18n="stories"></h2><span class="hint" data-i18n="storiesHint"></span></div>
+      <div class="card" style="flex:1"><ol class="stories" id="stories"></ol></div>
+    </section>
+  </div>
+
+  <section class="group">
+    <div class="group-head">
+      <h2 class="t-title" data-i18n="intlTitle"></h2>
+      <button class="btn plain" id="intlAll" data-i18n="intlAll"></button>
+    </div>
+    <div class="hint" data-i18n="intlHint" style="padding-inline:4px;margin-top:-4px"></div>
+    <div class="card">
+      <div class="outlets" id="intlOutlets"></div>
+      <ol class="stories intl" id="intlList"></ol>
+    </div>
+  </section>
+
+  <section class="group">
+    <div class="group-head"><h2 class="t-title" data-i18n="engaged"></h2></div>
+    <div class="card"><div class="engaged" id="engaged"></div></div>
+  </section>
+
+  <section class="group" id="feedCard">
+    <div class="group-head"><h2 class="t-title" data-i18n="feed"></h2><span class="hint" id="feedCount"></span></div>
+    <div class="card">
+      <div class="filters">
+        <input type="search" id="fq" data-i18n-ph="search">
+        <select id="fplatform" aria-label="Platform"></select>
+        <select id="ftopic" aria-label="Topic"></select>
+        <select id="forigin" aria-label="Origin"></select>
+        <select id="fkind" aria-label="Type"></select>
+        <select id="fsort" aria-label="Sort"></select>
+        <label class="chk"><input type="checkbox" id="fflag"> <span data-i18n="flaggedOnly"></span></label>
+      </div>
+      <div id="feed" class="feed"></div>
+      <button class="btn ghost more" id="more" hidden data-i18n="more"></button>
+    </div>
+  </section>
+
+  <footer class="foot" data-i18n="footnote"></footer>
+</main>
+
+<div class="tip" id="tip" role="tooltip" hidden></div>
+<script src="/static/app.js?v=3"></script>
+</body>
+</html>

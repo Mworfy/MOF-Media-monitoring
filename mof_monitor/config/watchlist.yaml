@@ -1,0 +1,185 @@
+# MoF Media Monitor — watchlist
+# Edit this file to change what is monitored. Restart the app (or press "Run now") after editing.
+# Every name/handle below must be verified by the team before relying on it.
+
+# ---------------------------------------------------------------------------
+# Topics: each topic is matched when ANY of its keywords appears in a text.
+# Include Egyptian colloquial spellings (e.g. الضرايب) next to MSA forms.
+# ---------------------------------------------------------------------------
+topics:
+  ministry:
+    label_en: Ministry & Minister
+    label_ar: الوزارة والوزير
+    keywords: [وزارة المالية, وزير المالية, المالية المصرية, كجوك, أحمد كجوك, Ministry of Finance, Finance Minister, Kouchouk]
+  tax:
+    label_en: Taxation
+    label_ar: الضرائب
+    keywords: [الضرائب, الضرايب, ضريبة, الضريبة, ضريبي, الضريبية, القيمة المضافة, الفاتورة الإلكترونية, الإيصال الإلكتروني, مصلحة الضرائب, tax, VAT, e-invoice]
+  customs:
+    label_en: Customs
+    label_ar: الجمارك
+    keywords: [الجمارك, جمارك, الجمركية, جمركي, الإفراج الجمركي, مصلحة الجمارك, customs, tariff]
+  debt:
+    label_en: Public debt
+    label_ar: الدين العام
+    keywords: [الدين العام, الديون, الدين الخارجي, سندات, صكوك, أذون الخزانة, اذون الخزانة, debt, eurobond, sukuk, treasury bills, bonds, bond, borrowing, default]
+  budget:
+    label_en: Budget & deficit
+    label_ar: الموازنة والعجز
+    keywords: [الموازنة, الموازنة العامة, عجز الموازنة, الفائض الأولي, الإنفاق العام, الإيرادات, الاقتصاد المصري, budget, deficit, primary surplus, revenues, fiscal, economy, economic, GDP, growth]
+  wages:
+    label_en: Wages & pensions
+    label_ar: الأجور والمعاشات
+    keywords: [المرتبات, مرتبات, الرواتب, الأجور, الحد الأدنى للأجور, العلاوة, المعاشات, معاش, الحزمة الاجتماعية, salaries, wages, pensions, minimum wage]
+  subsidies:
+    label_en: Subsidies
+    label_ar: الدعم
+    keywords: [دعم الخبز, دعم الوقود, الدعم النقدي, بطاقات التموين, التموين, subsidy, subsidies]
+  prices:
+    label_en: Inflation & FX
+    label_ar: التضخم وسعر الصرف
+    keywords: [التضخم, الأسعار, الغلاء, سعر الصرف, الدولار, الجنيه, تعويم, inflation, exchange rate, devaluation, pound, currency, interest rates]
+  imf:
+    label_en: IMF, ratings & IFIs
+    label_ar: صندوق النقد والتصنيف
+    keywords: [صندوق النقد, البنك الدولي, التصنيف الائتماني, موديز, فيتش, ستاندرد آند بورز, IMF, World Bank, Moody's, Fitch, S&P]
+  investment:
+    label_en: Investment & trade
+    label_ar: الاستثمار والتجارة
+    keywords: [الاستثمار, المستثمرين, الاستثمار الأجنبي, الصادرات, الواردات, investment, investors, FDI, exports, imports]
+
+# ---------------------------------------------------------------------------
+# Egypt relevance (rules). Each item gets Egypt evidence vs foreign evidence.
+#   * News articles (Egypt edition):  kept unless foreign evidence outweighs Egyptian evidence
+#   * YouTube videos, Telegram posts: need POSITIVE Egyptian evidence (text or a trusted Egyptian source)
+#   * Foreign-media articles:        must mention Egypt explicitly
+#   * Comments:                       follow their video/post — dropped if the parent is dropped
+# When a Claude key is set, an AI review then double-checks relevance and sentiment.
+# ---------------------------------------------------------------------------
+egypt_markers: [مصر, مصري, مصرية, مصريين, مصريون, المصري, المصرية, المصريين, المصريون, بمصر, لمصر, القاهرة, الجيزة, الإسكندرية, أسيوط, المنصورة, طنطا, الأقصر,
+                أسوان, بورسعيد, الإسماعيلية, دمياط, الفيوم, المنيا, سوهاج, الغردقة, جنيه, الجنيه, كجوك, مدبولي, السيسي,
+                مصلحة الضرائب المصرية, البنك المركزي المصري, البنك الأهلي, بنك مصر, هيئة التأمينات, التأمينات الاجتماعية,
+                بطاقات التموين, منظومة التموين, الضريبة العقارية, الضرائب العقارية, تكافل وكرامة, حياة كريمة, العاصمة الإدارية,
+                النهارده, دلوقتي, إزاي, ازاي, عايزين, مفيش, كده, بتاعة,
+                Egypt, Egyptian, Egyptians, Cairo, Kouchouk, Madbouly, Sisi, EGP]
+foreign_markers: [نيجيريا, الإمارات, الإماراتي, الإماراتية, دبي, أبوظبي, السعودية, السعودي, الرياض, جدة, الكويت, الكويتي, الكويتية,
+                  قطر, القطري, القطرية, الدوحة, البحرين, المنامة, عمان, سلطنة عمان, مسقط, الأردن, الأردني, الأردنية,
+                  لبنان, اللبناني, اللبنانية, بيروت, العراق, العراقي, العراقية, بغداد, الإقليم, كردستان, أربيل, سوريا, دمشق,
+                  ليبيا, طرابلس, تونس, التونسي, التونسية, الجزائر, الجزائري, الجزائرية, المغرب, المغربي, المغربية, الرباط,
+                  السودان, الخرطوم, اليمن, صنعاء, تركيا, التركي, إيران, الإيراني, الإيرانية, الهند, باكستان, إثيوبيا, كينيا,
+                  غانا, جنوب أفريقيا, الولايات المتحدة, الأمريكي, الأمريكية, بريطانيا, البريطاني, فرنسا, ألمانيا, الصين,
+                  روسيا, اليابان, إسبانيا,
+                  قانون المالية, مجلس الأمة, المجلس الشعبي الوطني, مجلس نواب الشعب, لجنة المال والموازنة, البرلمان العراقي,
+                  دينار, الدينار, درهم, الدرهم, ليرة, الليرة, ريال, الريال, تومان,
+                  Nigeria, UAE, Emirates, Saudi, Kuwait, Qatar, Bahrain, Oman, Jordan, Lebanon, Iraq, Syria, Tunisia,
+                  Morocco, Algeria, Pakistan, India, Kenya, Ghana, UK, Britain, British, BBC licence, Westminster]
+# Sources that are Egyptian: their content counts as Egyptian evidence (YouTube channel / outlet / Telegram channel names)
+egypt_sources: [اليوم السابع, صدى البلد, المصري اليوم, الوطن, مصراوي, Masrawy, القاهرة 24, الأهرام, بوابة الأهرام, الشروق,
+                الدستور, جريدة الدستور, البوابة نيوز, فيتو, أخبار اليوم, بوابة أخبار اليوم, صوت الأمة, المال, جريدة المال,
+                أموال الغد, البورصة, مباشر, معلومات مباشر, إكسترا نيوز, القاهرة الإخبارية, "ON", أون, MBC مصر, CBC, الحياة,
+                DMC, دي إم سي, TeN, الشمس, الأسبوع, البوابة, مدى مصر, القاهرة والناس, الكرامة, Ahram Online,
+                Egypt Independent, Daily News Egypt, Egypt Today, Enterprise, CairoScene, Amwal Al Ghad, وزارة المالية المصرية,
+                Ministry of Finance Egypt, mof.gov.eg, الهيئة العامة للاستعلامات, بوابة الوفد, الوفد, المصريون, مصر الآن]
+
+# ---------------------------------------------------------------------------
+# News — Google News RSS (no API key needed). One query per line.
+# Use site:domain to target specific outlets.
+# ---------------------------------------------------------------------------
+news:
+  lookback: 2d            # Google News "when:" window: 1h, 12h, 1d, 2d, 7d
+  queries_ar:
+    - '"وزارة المالية" مصر'
+    - '"وزير المالية" مصر'
+    - 'الضرائب مصر'
+    - 'الجمارك مصر'
+    - 'الموازنة العامة مصر'
+    - 'الدين العام مصر'
+    - 'المرتبات المعاشات مصر'
+    - 'صندوق النقد مصر'
+  queries_en:
+    - '"Egypt" "Ministry of Finance"'
+    - 'Egypt finance minister'
+    - 'Egypt budget deficit'
+    - 'Egypt IMF'
+    - 'Egypt eurobond OR sukuk'
+    - 'Egypt tax reform'
+  extra_rss: []           # direct RSS feed URLs of outlets, if you have them
+
+  # Foreign media writing about Egypt's finances → "Foreign media on Egypt" section
+  international:
+    lookback: 7d
+    topic: '(economy OR finance OR budget OR debt OR IMF OR tax OR pound OR inflation OR bonds OR "finance minister")'
+    outlets_en: [cnn.com, reuters.com, bloomberg.com, ft.com, bbc.com, apnews.com, aljazeera.com, cnbc.com,
+                 economist.com, wsj.com, theguardian.com, france24.com, dw.com, nytimes.com, forbes.com,
+                 fitchratings.com, moodys.com, spglobal.com, imf.org, worldbank.org, thenationalnews.com, arabnews.com]
+    topic_ar: '(اقتصاد OR المالية OR الموازنة OR الديون OR صندوق النقد OR الضرائب OR الجنيه OR التضخم)'
+    outlets_ar: [arabic.cnn.com, bbc.com/arabic, skynewsarabia.com, asharqbusiness.com, alarabiya.net,
+                 aljazeera.net, independentarabia.com, aawsat.com, france24.com/ar, dw.com/ar, arabic.rt.com]
+    # Outlet names (as Google News shows them) that count as foreign even when found by other queries
+    outlet_names: [CNN, CNN Arabic, CNN بالعربية, Reuters, رويترز, Bloomberg, بلومبرغ, Bloomberg.com, Financial Times,
+                   BBC, BBC News, بي بي سي, BBC News عربي, AP News, Associated Press, Al Jazeera, Al Jazeera English,
+                   الجزيرة نت, CNBC, CNBC Arabia, سي إن بي سي عربية, The Economist, Wall Street Journal, WSJ,
+                   The Guardian, France 24, فرانس 24, DW, DW عربية, The New York Times, Forbes, Fitch Ratings,
+                   Moody's, S&P Global, IMF, World Bank, The National, Arab News, سكاي نيوز عربية, Sky News Arabia,
+                   الشرق للأخبار, Asharq Business, اقتصاد الشرق, العربية, Al Arabiya, Independent Arabia,
+                   اندبندنت عربية, الشرق الأوسط, Asharq Al-Awsat, RT Arabic, إرم بزنس, Zawya, MEED, Semafor,
+                   Middle East Eye, Al-Monitor]
+
+# ---------------------------------------------------------------------------
+# YouTube — needs YOUTUBE_API_KEY in .env. Each search costs 100 of the
+# 10,000 free daily quota units; comments cost 1 unit per page.
+# ---------------------------------------------------------------------------
+youtube:
+  lookback_hours: 48
+  max_videos_per_query: 10
+  max_comments_per_video: 100
+  queries:
+    - وزارة المالية
+    - وزير المالية
+    - الضرائب
+    - المرتبات والمعاشات
+    - الموازنة العامة
+  channels: []            # optional channel IDs (UC...) to always check
+
+# ---------------------------------------------------------------------------
+# Instagram — needs META_ACCESS_TOKEN + IG_USER_ID in .env.
+# Hashtag search: Meta allows max 30 unique hashtags per rolling 7 days.
+# Accounts: public business/creator usernames (posts + counts, not comments).
+# ---------------------------------------------------------------------------
+instagram:
+  hashtags: [وزارة_المالية, الضرائب, المرتبات, المعاشات, الجمارك, الدولار, الأسعار, التضخم]
+  accounts: []            # e.g. [outlet_username, show_username]  — verify each handle first
+  posts_per_account: 15
+
+# ---------------------------------------------------------------------------
+# Facebook — needs META_ACCESS_TOKEN + FB_PAGE_IDS in .env.
+# Works for pages your token can read (your own pages; other public pages
+# only if Meta approves "Page Public Content Access" for your app).
+# ---------------------------------------------------------------------------
+facebook:
+  posts_per_page: 15
+  comments_per_post: 100
+
+# ---------------------------------------------------------------------------
+# Telegram — needs TELEGRAM_API_ID + TELEGRAM_API_HASH in .env and a one-time
+# login (python telegram_login.py). Public channel usernames only.
+# ---------------------------------------------------------------------------
+telegram:
+  lookback_hours: 48
+  # Verified 2026-12-01: active public channels. "site" = link published on the outlet's own website.
+  channels:
+    - ElbaladNews       # صدى البلد — site, 18K
+    - ElDostorEgypt     # الدستور — site, 3.4K
+    - masrawyweb        # مصراوي — site
+    - MubasherInfoo     # معلومات مباشر (markets/economy) — site, 15K
+    - AjaNews           # الجزيرة — site, 1.29M (pan-Arab; Egypt filter applies)
+    - AlArabiya         # العربية — 112K (pan-Arab; Egypt filter applies)
+    - asharqbusiness    # الشرق بلومبرغ — 19K
+    - AsharqNews        # الشرق للأخبار — 3K
+
+# ---------------------------------------------------------------------------
+# Sentiment (indicative, keyword-based). Add words your team sees often.
+# ---------------------------------------------------------------------------
+sentiment:
+  negative: [غلاء, الغلاء, ظلم, فساد, كارثة, كارثي, أزمة, ازمة, حرامية, سرقة, نصب, فشل, فاشل, خراب, مش قادرين, محدش قادر, معاناة, نار, الأسعار ولعت, جباية, إتاوة, اتاوة, رفض, غضب, مستحيل, ضغوط, حرام, scam, corruption, crisis, failure, outrage, unfair, burden, angry]
+  positive: [شكرا, شكراً, ممتاز, رائع, خطوة جيدة, خطوة ممتازة, تحسن, تسهيلات, حوافز, إنجاز, انجاز, نجاح, برافو, أحسنتم, الحمد لله, تيسير, إعفاء, اعفاء, good step, welcome, improvement, relief, incentive, success, great]

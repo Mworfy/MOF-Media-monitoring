@@ -34,13 +34,35 @@ def collect(cfg: dict, _env=None) -> list[dict]:
         })
         for it in data.get("items", []):
             video_ids.setdefault(it["id"]["videoId"], q)
+    # Outlet channels: read the uploads playlist (1 quota unit) and keep only videos on our topics
+    from analysis import has_strong_topic, minister_ref, tag
     for ch in ycfg.get("channels", []) or []:
-        data = get_json(f"{API}/search", {
-            "key": key, "part": "id", "channelId": ch, "type": "video", "order": "date",
-            "publishedAfter": since, "maxResults": per_q,
-        })
-        for it in data.get("items", []):
-            video_ids.setdefault(it["id"]["videoId"], ch)
+        ch = str(ch).split("#")[0].strip()
+        if not ch.startswith("UC"):
+            continue
+        # page back through uploads (50 per page, 1 unit each) until we pass the lookback window
+        token, pages = None, 0
+        while pages < 12:
+            params = {"key": key, "part": "snippet", "playlistId": "UU" + ch[2:], "maxResults": 50}
+            if token:
+                params["pageToken"] = token
+            try:
+                data = get_json(f"{API}/playlistItems", params)
+            except RuntimeError:
+                break
+            pages += 1
+            older = False
+            for it in data.get("items", []):
+                sn = it["snippet"]
+                if (sn.get("publishedAt") or "") < since:
+                    older = True
+                    continue
+                text = f"{sn.get('title', '')} {sn.get('description', '')[:600]}"
+                if has_strong_topic(tag(text)[0]) or minister_ref(text):
+                    video_ids.setdefault(sn["resourceId"]["videoId"], ch)
+            token = data.get("nextPageToken")
+            if older or not token:
+                break
 
     items = []
     ids = list(video_ids)

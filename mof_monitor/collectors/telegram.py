@@ -48,7 +48,7 @@ async def _collect(channels: list[str], since: datetime) -> list[dict]:
         for ch in channels:
             entity = await client.get_entity(ch)
             title = getattr(entity, "title", ch)
-            async for msg in client.iter_messages(entity, limit=200):
+            async for msg in client.iter_messages(entity, limit=3000):  # stops at the lookback date
                 if msg.date < since:
                     break
                 if not msg.message:

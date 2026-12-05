@@ -75,6 +75,32 @@ def collect(cfg: dict, _env=None) -> list[dict]:
         except Exception as exc:
             errors.append(f"{url}: {exc}")
 
+    # Media 360 outlets (Arabic, kept as local coverage): topic + site, 5 sites per query
+    sites = ncfg.get("outlet_sites_ar") or []
+    otopic = ncfg.get("outlet_topic_ar", "")
+    for i in range(0, len(sites), 5):
+        q = f"{otopic} (" + " OR ".join(f"site:{x}" for x in sites[i:i + 5]) + ")"
+        try:
+            for e in _parse(_feed_url(q, lookback, "ar")):
+                items.append(_entry_to_item(e, "ar"))
+        except Exception as exc:
+            errors.append(f"outlets: {exc}")
+
+    # Public voices: '"name" + topic' (one query per person; spelling variants skipped)
+    vtopic = ncfg.get("voice_topic_ar", "")
+    seen = set()
+    for g in (cfg.get("voices") or {}).values():
+        for name in g.get("names", []):
+            key = name.replace("أ", "ا").replace("إ", "ا")
+            if key in seen or not any("\u0600" <= ch <= "\u06FF" for ch in name):
+                continue
+            seen.add(key)
+            try:
+                for e in _parse(_feed_url(f'"{name}" {vtopic}', lookback, "ar")):
+                    items.append(_entry_to_item(e, "ar"))
+            except Exception as exc:
+                errors.append(f"{name}: {exc}")
+
     # Foreign media on Egypt: site-restricted queries, 5 outlets per query
     icfg = ncfg.get("international") or {}
     ilook = icfg.get("lookback", "7d")

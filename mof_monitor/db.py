@@ -1,5 +1,6 @@
 """SQLite storage for collected items and collection runs."""
 import json
+import re
 import sqlite3
 import threading
 from contextlib import contextmanager
@@ -73,7 +74,8 @@ def init():
         cols = {r[1] for r in c.execute("PRAGMA table_info(items)")}
         if "origin" not in cols:  # local | international
             c.execute("ALTER TABLE items ADD COLUMN origin TEXT DEFAULT 'local'")
-        for col, ddl in (("hidden", "INTEGER NOT NULL DEFAULT 0"), ("hidden_reason", "TEXT"), ("sentiment_src", "TEXT")):
+        for col, ddl in (("hidden", "INTEGER NOT NULL DEFAULT 0"), ("hidden_reason", "TEXT"), ("sentiment_src", "TEXT"),
+                         ("minister_ref", "TEXT"), ("minister_sentiment", "TEXT"), ("voices", "TEXT NOT NULL DEFAULT '[]'")):
             if col not in cols:
                 c.execute(f"ALTER TABLE items ADD COLUMN {col} {ddl}")
         c.execute("CREATE INDEX IF NOT EXISTS idx_items_hidden ON items(hidden)")
@@ -83,6 +85,7 @@ ITEM_FIELDS = [
     "id", "platform", "kind", "source_name", "url", "parent_url", "title", "text",
     "lang", "published_at", "collected_at", "topics", "keywords", "sentiment",
     "sentiment_score", "likes", "comments", "shares", "views", "story_key", "origin", "hidden", "hidden_reason", "sentiment_src",
+    "minister_ref", "minister_sentiment", "voices",
 ]
 
 
@@ -94,6 +97,7 @@ def upsert_items(items: list[dict]) -> int:
             row = {k: it.get(k) for k in ITEM_FIELDS}
             row["topics"] = json.dumps(it.get("topics", []), ensure_ascii=False)
             row["keywords"] = json.dumps(it.get("keywords", []), ensure_ascii=False)
+            row["voices"] = json.dumps(it.get("voices", []), ensure_ascii=False)
             row["collected_at"] = row["collected_at"] or now_iso()
             row["origin"] = row["origin"] or "local"
             row["hidden"] = int(row["hidden"] or 0)
@@ -121,7 +125,16 @@ def start_run(collector: str) -> int:
         return cur.lastrowid
 
 
+_SECRET = re.compile(r"(key|access_token|token|api_hash)=[^&\s'\"]+", re.I)
+
+
+def redact(text: str) -> str:
+    """Remove API keys/tokens from URLs in error messages before they are stored or shown."""
+    return _SECRET.sub(r"\1=***", text or "")
+
+
 def finish_run(run_id: int, status: str, new_items: int = 0, message: str = ""):
+    message = redact(message)
     with connect() as c:
         c.execute(
             "UPDATE runs SET finished_at=?, status=?, new_items=?, message=? WHERE id=?",
@@ -131,7 +144,7 @@ def finish_run(run_id: int, status: str, new_items: int = 0, message: str = ""):
 
 def row_to_dict(r: sqlite3.Row) -> dict:
     d = dict(r)
-    for k in ("topics", "keywords"):
+    for k in ("topics", "keywords", "voices"):
         if k in d and isinstance(d[k], str):
             d[k] = json.loads(d[k] or "[]")
     return d

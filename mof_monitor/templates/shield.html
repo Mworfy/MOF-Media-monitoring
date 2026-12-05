@@ -8,8 +8,8 @@
 <title>درع المالية</title>
 <link rel="icon" href="/static/logo.png">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/app.css?v=3">
-<link rel="stylesheet" href="/static/shield.css?v=3">
+<link rel="stylesheet" href="/static/app.css?v=12">
+<link rel="stylesheet" href="/static/shield.css?v=12">
 </head>
 <body class="shield">
 <header class="topbar">
@@ -22,6 +22,7 @@
   </div>
   <nav class="tabs" aria-label="Sections">
     <a href="/" data-i18n="navMonitor"></a>
+    <a href="/minister" data-i18n="navMinister"></a>
     <a href="/shield" class="on" aria-current="page" data-i18n="navShield"></a>
   </nav>
   <div class="top-actions">
@@ -41,6 +42,7 @@
     <button class="btn primary" id="scanBtn"><span class="dot"></span><span data-i18n="scan"></span></button>
   </div>
 </header>
+<div class="beta" role="note"><span class="beta-tag">Beta</span><span lang="ar" dir="rtl">نسخة تجريبية قيد التدريب والتحسين — قد تظهر نتائج غير دقيقة، ويُرجى مراجعة أي نتيجة قبل اتخاذ إجراء.</span><span class="beta-en" lang="en" dir="ltr">Beta version, still being trained and improved — results may be inaccurate; review before acting.</span></div>
 
 <main class="wrap">
   <div class="page-head">
@@ -68,10 +70,19 @@
   <section class="kpis k6" id="kpis" aria-label="Summary"></section>
   <section class="scanline" id="scanLine"></section>
 
-  <section class="group">
+  <div class="view-bar">
+    <div class="seg" id="viewSeg" role="tablist" aria-label="Views">
+      <button role="tab" data-view="register" data-i18n="vRegister"></button>
+      <button role="tab" data-view="servers" data-i18n="vServers"></button>
+      <button role="tab" data-view="captures" data-i18n="vCaptures"></button>
+    </div>
+  </div>
+
+  <section class="group view" data-view="register">
     <div class="group-head">
       <h2 class="t-title" data-i18n="sites"></h2>
       <div class="chips" id="statusChips" role="group"></div>
+      <div class="chips" id="upChips" role="group"></div>
     </div>
     <div class="card">
       <input type="search" id="q" class="search" data-i18n-ph="search">
@@ -79,9 +90,27 @@
         <table class="sites">
           <thead><tr>
             <th data-i18n="thDomain"></th><th data-i18n="thStatus"></th><th data-i18n="thScore"></th>
-            <th data-i18n="thSource"></th><th data-i18n="thSeen"></th><th data-i18n="thUp"></th><th data-i18n="thReports"></th>
+            <th data-i18n="thSource"></th><th data-i18n="thCreated"></th><th data-i18n="thSeen"></th><th data-i18n="thUp"></th><th data-i18n="thReports"></th>
           </tr></thead>
           <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="group view" data-view="servers" hidden>
+    <div class="group-head"><h2 class="t-title" data-i18n="serversTitle"></h2><span class="hint" data-i18n="serversHint"></span></div>
+    <div class="servers" id="servers"></div>
+  </section>
+
+  <section class="group view" data-view="captures" hidden>
+    <div class="group-head"><h2 class="t-title" data-i18n="capTitle"></h2><span class="hint" data-i18n="capHint"></span></div>
+    <div class="card">
+      <input type="search" id="cq" class="search" dir="auto" data-i18n-ph="capSearch">
+      <div class="table-wrap">
+        <table class="sites caps">
+          <thead><tr><th data-i18n="thDomain"></th><th data-i18n="thStatus"></th><th data-i18n="ip"></th><th data-i18n="pageTitle"></th><th data-i18n="engine"></th><th data-i18n="scannedAt"></th></tr></thead>
+          <tbody id="crows"></tbody>
         </table>
       </div>
     </div>
@@ -100,6 +129,6 @@
 </aside>
 <div class="scrim" id="scrim"></div>
 <div class="toast" id="toast" hidden></div>
-<script src="/static/shield.js?v=3"></script>
+<script src="/static/shield.js?v=12"></script>
 </body>
 </html>

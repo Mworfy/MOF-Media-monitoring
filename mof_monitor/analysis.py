@@ -46,7 +46,7 @@ def _pattern(term: str) -> re.Pattern:
     # Arabic: allow attached prefixes (و، ب، ل، ال، فال...) and suffixes; English: word boundaries.
     if _ARABIC_CHAR.search(n):
         # allowed endings: real Arabic suffixes only (so مصر ≠ مصرف, قنا ≠ قناة)
-        return re.compile(r"(?:\s|^)(?:و|ف|ب|ل|ك|وال|بال|لل|فال)?" + re.escape(n)
+        return re.compile(r"(?:\s|^)(?:و|ف|ب|ل|ك|ال|وال|بال|لل|فال|كال)?" + re.escape(n)
                           + r"(?:يين|يون|يه|ين|ون|ات|ان|ها|هم|هما|كم|نا|ه|ي|ك)?(?=\s|$)")
     return re.compile(r"(?<!\w)" + re.escape(n) + r"(?!\w)")
 
@@ -56,7 +56,7 @@ def _exact(term: str) -> re.Pattern:
     no suffixes — so الرياض does not match الرياضية, and قنا does not match قناة."""
     n = normalize(str(term)).strip()
     if _ARABIC_CHAR.search(n):
-        return re.compile(r"(?:\s|^)(?:و|ف|ب|ل|ك|وال|بال|لل|فال)?" + re.escape(n) + r"(?=\s|$)")
+        return re.compile(r"(?:\s|^)(?:و|ف|ب|ل|ك|ال|وال|بال|لل|فال|كال)?" + re.escape(n) + r"(?=\s|$)")
     return re.compile(r"(?<!\w)" + re.escape(n) + r"(?!\w)")
 
 
@@ -78,6 +78,130 @@ def _compiled(config_mtime: float):
 
 def _rules():
     return _compiled(CONFIG_PATH.stat().st_mtime)
+
+
+@lru_cache(maxsize=1)
+def _extras_compiled(config_mtime: float):
+    cfg = load_config()
+    weak = {k for k, t in (cfg.get("topics") or {}).items() if t.get("weak")}
+    m = cfg.get("minister") or {}
+    names = [_pattern(n) for n in m.get("names", [])]
+    titles = [_pattern(n) for n in m.get("titles", [])]
+    voices = []  # (display name, group, pattern) — spelling variants share the first spelling's display name
+    for group, g in (cfg.get("voices") or {}).items():
+        for n in g.get("names", []):
+            voices.append((n, group, _exact(n)))
+    return weak, names, titles, voices
+
+
+def _extras():
+    return _extras_compiled(CONFIG_PATH.stat().st_mtime)
+
+
+def weak_topics() -> set[str]:
+    return _extras()[0]
+
+
+def has_strong_topic(topics: list[str]) -> bool:
+    weak = weak_topics()
+    return any(t not in weak for t in topics)
+
+
+@lru_cache(maxsize=1)
+def _misc_compiled(config_mtime: float):
+    cfg = load_config()
+    ign = [normalize(x).strip() for x in (cfg.get("sentiment") or {}).get("ignore_phrases", [])]
+    excl = [normalize(x).strip() for x in (cfg.get("minister") or {}).get("exclude", [])]
+    nz = cfg.get("noise") or {}
+    noise = [_pattern(x) for x in nz.get("comment_patterns", [])]
+    return ign, excl, noise, int(nz.get("max_words", 14))
+
+
+def _misc():
+    return _misc_compiled(CONFIG_PATH.stat().st_mtime)
+
+
+@lru_cache(maxsize=1)
+def _negation_compiled(config_mtime: float):
+    cfg = load_config()
+    s = cfg.get("sentiment") or {}
+    clean = lambda xs: [re.escape(v) for v in (normalize(str(x)).strip() for x in xs if isinstance(x, str)) if v]
+    negs, poss, bads = clean(s.get("negators", [])), clean(s.get("positive", [])), clean(s.get("negative", []))
+    if not negs:
+        return None, None
+    head = r"(?:\s|^)(?:و|ف)?(?:" + "|".join(negs) + r")\s+(?:و|ب|ال)?"
+    mk = lambda words: re.compile(head + "(?:" + "|".join(words) + r")\w{0,2}(?=\s|$)") if words else None
+    return mk(poss), mk(bads)
+
+
+def _negated_hits(norm: str) -> int:
+    rx = _negation_compiled(CONFIG_PATH.stat().st_mtime)[0]
+    return len(rx.findall(norm)) if rx else 0
+
+
+def _negated_bad_hits(norm: str) -> int:
+    rx = _negation_compiled(CONFIG_PATH.stat().st_mtime)[1]
+    return len(rx.findall(norm)) if rx else 0
+
+
+def _strip_ignored(norm: str) -> str:
+    for ph in _misc()[0]:
+        if ph:
+            norm = norm.replace(" " + ph + " ", " ")
+    return norm
+
+
+def is_noise_comment(text: str) -> bool:
+    """A prayer / greeting / cheer with no complaint or question — no opinion to report."""
+    norm = normalize(text)
+    _, _, noise, max_words = _misc()
+    if not any(p.search(norm) for p in noise):
+        return False
+    if len(norm.split()) > max_words or "؟" in text or "?" in text:
+        return False
+    label, _ = sentiment(text)
+    return label != "negative" and not has_strong_topic(tag(text)[0])
+
+
+def minister_ref(text: str, context: str = "") -> str | None:
+    """'name' if the text names the Minister, 'title' if it says "وزير المالية", 'reply' if only the
+    post it replies to mentions him, else None."""
+    _, names, titles, _ = _extras()
+    norm = normalize(text)
+    for ph in _misc()[1]:  # "وزير المالية السابق" etc. is not the current Minister
+        if ph:
+            norm = norm.replace(" " + ph + " ", " ")
+    if any(p.search(norm) for p in names):
+        return "name"
+    if any(p.search(norm) for p in titles):
+        return "title"
+    if context:
+        cn = normalize(context)
+        if any(p.search(cn) for p in names + titles):
+            return "reply"
+    return None
+
+
+def voices_in(text: str) -> list[str]:
+    """Public figures (from the voices list) named in the text — canonical name per person."""
+    norm = normalize(text)
+    found = []
+    for name, _group, p in _extras()[3]:
+        if p.search(norm):
+            found.append(name)
+    # collapse spelling variants (e.g. عمرو أديب / عمرو اديب) to one entry
+    out, seen = [], set()
+    for n in found:
+        key = normalize(n).strip()
+        if key not in seen:
+            seen.add(key)
+            out.append(n)
+    return out
+
+
+def voice_groups() -> dict[str, str]:
+    """name -> group"""
+    return {normalize(n).strip(): g for n, g, _ in _extras()[3]}
 
 
 def egypt_evidence(text: str, source: str | None = None) -> dict:
@@ -126,10 +250,13 @@ def tag(text: str) -> tuple[list[str], list[str]]:
 
 def sentiment(text: str) -> tuple[str, float]:
     """Indicative lexicon score in [-1, 1]. Not a substitute for analyst judgement."""
-    norm = normalize(text)
+    norm = _strip_ignored(normalize(text))
     _, neg, pos = _rules()[:3]
     n = sum(1 for p in neg if p.search(norm))
-    p_ = sum(1 for p in pos if p.search(norm))
+    # negated praise ("غير مفيد", "مش كويس") counts as negative, not positive
+    negd = _negated_hits(norm)
+    n = max(0, n - _negated_bad_hits(norm)) + negd   # "مش فاشلة" cancels out; "غير مفيد" counts as negative
+    p_ = max(0, sum(1 for p in pos if p.search(norm)) - negd)
     if n == p_ == 0:
         return "neutral", 0.0
     score = round((p_ - n) / (p_ + n), 2)
@@ -160,6 +287,8 @@ def enrich(item: dict, context: str = "") -> dict:
     item["lang"] = item.get("lang") or detect_lang(own)
     item["topics"], item["keywords"] = tag(own + " " + context)
     item["sentiment"], item["sentiment_score"] = sentiment(own)
+    item["minister_ref"] = minister_ref(own, context if item.get("kind") == "comment" else "")
+    item["voices"] = voices_in(own)
     if item.get("kind") in ("article", "video"):
         item["story_key"] = story_key(item.get("title") or "")
     return item

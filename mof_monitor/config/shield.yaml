@@ -14,7 +14,18 @@ allowlist:
   # Domains that often appear in links but are not sites to score
   ignore: [facebook.com, fb.com, instagram.com, youtube.com, youtu.be, x.com, twitter.com, t.me,
            telegram.me, tiktok.com, linkedin.com, google.com, news.google.com, wa.me, whatsapp.com,
-           bit.ly, goo.gl, apple.com, microsoft.com, wikipedia.org]
+           bit.ly, goo.gl, apple.com, microsoft.com, wikipedia.org,
+           # established news outlets (they report on scams; never score them as scams)
+           youm7.com, masrawy.com, elwatannews.com, almasryalyoum.com, ahram.org.eg, shorouknews.com, elbalad.news,
+           dostor.org, cairo24.com, akhbarelyom.com, mubasher.info, economyplusme.com, amwalalghad.com, almalnews.com,
+           elaosboa.com, vetogate.com, albawabhnews.com, madamasr.com, alaraby.co.uk, skynewsarabia.com,
+           asharqbusiness.com, aljazeera.net, aljazeera.com, alarabiya.net, cnbcarabia.com, cnn.com, bbc.com,
+           reuters.com, apnews.com, ft.com, bloomberg.com, enterpriseam.com, zawya.com, sis.gov.eg, youtube.com,
+           # other countries' real ministries that urlscan finds
+           pmof.ps, mof.gov.ps,
+           # more news outlets seen in collected links
+           asharq.com, marsad.app, algomhor.com, egypttoday.com, arabfinance.com, elfolos.com, cairoreport.org,
+           thenationalnews.com, news-pravda.com, mwlana.com]
 
 # Official domain labels used for look-alike comparison (edit-distance)
 official_labels: [mof, eta, customs, mofegypt]
@@ -24,11 +35,12 @@ brand_tokens: [mof, maliya, maliyah, malia, almaliya, almalia, wazaret, wezara, 
                egypttax, taxegypt, daraeb, dara2eb, darayeb, eg-tax, tax-eg, mof-eg, egmof, minfin]
 
 # Ministry names / phrases on a page
-brand_phrases: [وزارة المالية, وزاره الماليه, مصلحة الضرائب, مصلحة الجمارك, الضرائب العقارية,
+brand_phrases: [وزارة المالية, وزاره الماليه, بوابة مصر للخدمات المالية, السجل الرسمي للتعويضات, مصلحة الضرائب, مصلحة الجمارك, الضرائب العقارية,
                 Ministry of Finance, Egyptian Tax Authority, Egyptian Customs]
 
 # Known scam wording (Arabic + English)
-scam_phrases: [استرداد, استرداد ضريبي, رسوم الخدمة, ادفع رسوم, سداد الرسوم, غرامة, الغرامات, صرف مستحقات,
+scam_phrases: [تعويض, التعويض, التعويضات, تعويضات, صرف التعويضات, استعلم عن التعويض, تحقق من التعويض, صرف المستحقات, الدعم النقدي, إعادة النقد,
+               المساعدة المالية, مخصص لك, العمولات, بطاقتك خلال 24 ساعة, استرداد, استرداد ضريبي, رسوم الخدمة, ادفع رسوم, سداد الرسوم, غرامة, الغرامات, صرف مستحقات,
                صرف الدعم, منحة, تحديث بياناتك, سجل بياناتك, تجنب الغرامات, لتفادي الغرامة, مستحقات متأخرة,
                refund, tax refund, pay the fee, service fee, avoid penalty, penalty, claim your, update your details,
                verify your account, compensation, grant]
@@ -38,8 +50,13 @@ sensitive_fields: [card, cardnumber, card_number, cc-number, cvv, cvc, expiry, e
                    iban, رقم البطاقة, تاريخ الانتهاء, رمز التحقق, الرمز السري, كلمة السر, كلمة المرور, رمز otp,
                    الرقم القومي, رقم الحساب]
 
+# Wording that claims to be an official Egyptian government service (scored only off *.gov.eg)
+gov_claims: [جمهورية مصر العربية, الموقع الرسمي, الموقع الرسمي لوزارة, الدولة المصرية, خدمة رقمية, مصر الرقمية,
+             نظام حكومي, حكومي, الحكومة المصرية, السجل الرسمي, منصة رسمية, البوابة الرسمية, بوابة مصر الرقمية,
+             الرقم القومي, برقمك القومي, Arab Republic of Egypt, official portal, Government of Egypt]
+
 # Payment channels fraudsters push victims to
-payment_hints: [instapay, انستاباي, إنستاباي, vodafone cash, فودافون كاش, orange cash, اورانج كاش, etisalat cash,
+payment_hints: [instapay, انستاباي, إنستاباي, إنستا باي, vodafone cash, فودافون كاش, محفظة الهاتف, محفظة الهاتف المحمول, فودافون, أورانج, اورانج, اتصالات كاش, إي آند, طريقة الدفع, اختر طريقة الدفع, بيانات الدفع, orange cash, اورانج كاش, etisalat cash,
                 فوري, fawry, محفظة, wallet, تحويل]
 
 # ---------------------------------------------------------------------------
@@ -55,6 +72,36 @@ discovery:
   combo_tlds: [com, net, org, online, site, info, xyz, top, live, store, shop, app, com.eg]
   # Also extract and check every link found in the media monitor's collected posts/comments
   scan_collected_links: true
+  # Content search on ANY domain via urlscan.io public scans (works without a key; a free
+  # URLSCAN_API_KEY in .env adds the full captured page content and higher limits)
+  urlscan_lookback_days: 14
+  urlscan_queries:
+    - 'page.title:"وزارة المالية"'
+    - 'page.title:"وزير المالية"'
+    - 'page.title:"مصلحة الضرائب"'
+    - 'page.title:"الضرائب المصرية"'
+    - 'page.title:"مصلحة الجمارك"'
+    - 'page.title:"جمهورية مصر العربية"'
+    - 'page.title:"التعويضات"'
+    - 'page.title:"تعويضات"'
+    - 'page.title:"الدعم النقدي"'
+    - 'page.title:"صرف المستحقات"'
+    - 'page.title:"استرداد ضريبي"'
+    - 'page.title:"منحة"'
+    - 'page.title:"Ministry of Finance" AND page.title:Egypt'
+    - 'page.title:"Egyptian Tax Authority"'
+    - 'page.title:"بوابة مصر للخدمات المالية"'
+    - 'page.title:"الخدمات المالية" AND page.title:مصر'
+    - 'page.title:"السجل الرسمي للتعويضات"'
+  # Pivot: from any capture that looks like MoF impersonation, also fetch every page on the same
+  # server and every page using the same scam address (finds a campaign's throwaway domains)
+  pivot_max_ips: 6
+  urlscan_budget: 80       # urlscan searches per run without a key (urlscan allows 100/hour)
+  pivot_max_paths: 8
+  pivot_titles: [بوابة مصر للخدمات المالية, السجل الرسمي للتعويضات, جمهورية مصر العربية]
+  # Free sources (see sources.py): OpenPhish feed, PhishStats title search, HackerTarget reverse-IP,
+  # certificate-log name families, Lookyloo second capture. Optional free keys: PHISHSTATS_API_KEY
+  phishstats_terms: [وزارة المالية, مصر للخدمات المالية, التعويضات, مصلحة الضرائب, الدعم النقدي, Ministry of Finance Egypt]
 
 # ---------------------------------------------------------------------------
 # Scoring (from the strategy document, out of 100)
@@ -66,6 +113,12 @@ scoring:
   scam_phrases: 10          # known scam wording
   young_domain: 10          # domain registered < 30 days ago
   young_domain_days: 30
+  gov_claim: 20            # claims to be an official government service on a non-gov domain
+  brand_in_text: 15        # names the Ministry in the page body (not title)
+  funnel_url: 10           # scam ad-funnel address (/lander/, preland, refund, compensation…)
+  security_blocked: 15     # a DNS/web security filter already blocks it as malicious
+  shared_server: 15        # hosted on a server that already hosts 2+ confirmed scam sites
+  same_kit: 35             # our scanner found the same kit files / page text / look as a confirmed scam site
   thresholds: {review: 50, unauthorized: 80}
 
 # Public warning text (approved wording from the strategy, p.10)

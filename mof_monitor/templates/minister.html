@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>الوزير — وزارة المالية</title>
+<link rel="icon" href="/static/logo.png">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/app.css?v=12">
+<link rel="stylesheet" href="/static/minister.css?v=12">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <img src="/static/logo.png" alt="" class="logo">
+    <div>
+      <div class="brand-title" data-i18n="org"></div>
+      <div class="brand-sub" data-i18n="orgSub"></div>
+    </div>
+  </div>
+  <nav class="tabs" aria-label="Sections">
+    <a href="/" data-i18n="navMonitor"></a>
+    <a href="/minister" class="on" aria-current="page" data-i18n="navMinister"></a>
+    <a href="/shield" data-i18n="navShield"></a>
+  </nav>
+  <div class="top-actions">
+    <button class="btn icon" id="lang" title="Language">EN</button>
+    <button class="btn icon" id="theme" aria-label="Appearance" title="Appearance">
+      <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></svg>
+    </button>
+  </div>
+</header>
+<div class="beta" role="note"><span class="beta-tag">Beta</span><span lang="ar" dir="rtl">نسخة تجريبية قيد التدريب والتحسين — قد تظهر نتائج غير دقيقة، ويُرجى مراجعة أي نتيجة قبل اتخاذ إجراء.</span><span class="beta-en" lang="en" dir="ltr">Beta version, still being trained and improved — results may be inaccurate; review before acting.</span></div>
+
+<main class="wrap">
+  <div class="page-head">
+    <div>
+      <h1 class="t-large" id="heading"></h1>
+      <div class="sub" data-i18n="subtitle"></div>
+    </div>
+    <div class="seg" id="period" role="group">
+      <button data-days="1" data-i18n="p1"></button>
+      <button data-days="7" class="on" data-i18n="p7"></button>
+      <button data-days="30" data-i18n="p30"></button>
+    </div>
+  </div>
+
+  <section class="sources" id="method"></section>
+
+  <!-- tone at a glance -->
+  <section class="card tone-card">
+    <div class="tone-head">
+      <div>
+        <div class="hint" data-i18n="toneTitle"></div>
+        <div class="tone-verdict" id="verdict"></div>
+      </div>
+      <div class="tone-legend" id="toneLegend"></div>
+    </div>
+    <div class="tonebar" id="toneBar" role="img"></div>
+  </section>
+
+  <section class="kpis" id="kpis" aria-label="Summary"></section>
+
+  <section class="group">
+    <div class="group-head"><h2 class="t-title" data-i18n="trend"></h2><div class="legend" id="trendLegend"></div></div>
+    <div class="card"><div id="trend" class="chart"></div></div>
+  </section>
+
+  <div class="grid2">
+    <section class="group">
+      <div class="group-head"><h2 class="t-title" data-i18n="critical"></h2></div>
+      <div class="card" style="flex:1"><ol class="quotes" id="topNeg"></ol></div>
+    </section>
+    <section class="group">
+      <div class="group-head"><h2 class="t-title" data-i18n="supportive"></h2></div>
+      <div class="card" style="flex:1"><ol class="quotes" id="topPos"></ol></div>
+    </section>
+  </div>
+
+  <div class="grid2">
+    <section class="group">
+      <div class="group-head"><h2 class="t-title" data-i18n="byOutlet"></h2><span class="hint" data-i18n="byOutletHint"></span></div>
+      <div class="card" style="flex:1"><div id="outlets"></div></div>
+    </section>
+    <section class="group">
+      <div class="group-head"><h2 class="t-title" data-i18n="topicsTitle"></h2></div>
+      <div class="card" style="flex:1"><div id="topics"></div></div>
+    </section>
+  </div>
+
+  <section class="group">
+    <div class="group-head"><h2 class="t-title" data-i18n="voicesTitle"></h2><span class="hint" data-i18n="voicesHint"></span></div>
+    <div class="card"><div class="voices" id="voices"></div></div>
+  </section>
+
+  <section class="group" id="feedCard">
+    <div class="group-head"><h2 class="t-title" data-i18n="feed"></h2><span class="hint" id="feedCount"></span></div>
+    <div class="card">
+      <div class="filters">
+        <div class="sbs" id="toneFilter" role="group"></div>
+        <input type="search" id="fq" data-i18n-ph="search">
+        <select id="fref" aria-label="Mention type"></select>
+        <select id="fplatform" aria-label="Platform"></select>
+        <select id="fsort" aria-label="Sort"></select>
+      </div>
+      <div id="feed" class="feed"></div>
+      <button class="btn ghost more" id="more" hidden data-i18n="more"></button>
+    </div>
+  </section>
+
+  <footer class="foot" data-i18n="footnote"></footer>
+</main>
+
+<div class="tip" id="tip" role="tooltip" hidden></div>
+<script src="/static/minister.js?v=12"></script>
+</body>
+</html>

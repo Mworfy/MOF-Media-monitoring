@@ -8,7 +8,7 @@
 <title>MoF Media Monitor</title>
 <link rel="icon" href="/static/logo.png">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/app.css?v=3">
+<link rel="stylesheet" href="/static/app.css?v=12">
 </head>
 <body>
 <header class="topbar">
@@ -21,6 +21,7 @@
   </div>
   <nav class="tabs" aria-label="Sections">
     <a href="/" class="on" aria-current="page" data-i18n="navMonitor"></a>
+    <a href="/minister" data-i18n="navMinister"></a>
     <a href="/shield" data-i18n="navShield"></a>
   </nav>
   <div class="top-actions">
@@ -40,6 +41,7 @@
     <button class="btn primary" id="runBtn"><span class="dot"></span><span data-i18n="run"></span></button>
   </div>
 </header>
+<div class="beta" role="note"><span class="beta-tag">Beta</span><span lang="ar" dir="rtl">نسخة تجريبية قيد التدريب والتحسين — قد تظهر نتائج غير دقيقة، ويُرجى مراجعة أي نتيجة قبل اتخاذ إجراء.</span><span class="beta-en" lang="en" dir="ltr">Beta version, still being trained and improved — results may be inaccurate; review before acting.</span></div>
 
 <main class="wrap">
   <div class="page-head">
@@ -131,6 +133,6 @@
 </main>
 
 <div class="tip" id="tip" role="tooltip" hidden></div>
-<script src="/static/app.js?v=3"></script>
+<script src="/static/app.js?v=12"></script>
 </body>
 </html>

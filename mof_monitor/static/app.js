@@ -1,6 +1,6 @@
 /* MoF Media Monitor — dashboard */
 (() => {
-  const PLATFORMS = ["news", "youtube", "instagram", "facebook", "telegram"]; // fixed colour order
+  const PLATFORMS = ["news", "youtube", "instagram", "facebook", "telegram", "x", "linkedin"]; // fixed colour order
   const T = {
     ar: {
       title: "الرصد الإعلامي — وزارة المالية", org: "وزارة المالية", orgSub: "جمهورية مصر العربية", heading: "الرصد الإعلامي والرأي العام", subtitle: "ما يُنشر ويُقال عن الوزارة والمالية العامة — من مصادر عامة ورسمية فقط",
@@ -10,17 +10,17 @@
       storiesHint: "عدد المنافذ التي نشرت الخبر", engaged: "الأعلى تفاعلاً", feed: "كل ما تم رصده",
       search: "بحث في النصوص والمصادر…", flaggedOnly: "المعلّمة فقط", more: "عرض المزيد",
       aiReview: "المراجعة الذكية", aiOn: "تعمل", aiOff: "تحتاج مفتاح Claude", aiHint: "يراجع Claude كل عنصر جديد: هل يخص مصر والمالية العامة فعلاً، وما اتجاه التعليق",
-      navMonitor: "الرصد الإعلامي", navShield: "درع المالية",
+      navMonitor: "الرصد الإعلامي", navMinister: "الوزير", navShield: "درع المالية", navScanner: "الماسح",
       intlTitle: "الإعلام الدولي عن مصر", intlHint: "ما تنشره وسائل الإعلام الأجنبية والعربية الدولية (CNN، رويترز، بلومبرغ، BBC، الشرق الأوسط…) عن اقتصاد مصر ومالياتها", intlAll: "عرض الكل", allOrigins: "محلي ودولي", local: "إعلام محلي", international: "إعلام دولي", lang_en: "إنجليزي", lang_ar: "عربي",
       sentFilter: "اتجاه التفاعل:", all: "الكل", allPlatforms: "كل المنصات", allTopics: "كل الموضوعات", allSent: "كل الاتجاهات", allKinds: "كل الأنواع",
       sortNew: "الأحدث", sortEng: "الأعلى تفاعلاً",
       k_total: "إجمالي الرصد", k_24: "آخر ٢٤ ساعة", k_social: "تفاعلات اجتماعية", k_neg: "نسبة السلبي", k_src: "مصادر مختلفة",
       k_total_sub: "مقالات ومنشورات وتعليقات", k_24_sub: "عنصر جديد", k_social_sub: "تعليقات ومنشورات ورسائل", k_neg_sub: "من العناصر المصنّفة", k_src_sub: "منافذ وقنوات وصفحات",
       negative: "سلبي", neutral: "محايد", positive: "إيجابي",
-      news: "الأخبار", youtube: "يوتيوب", instagram: "إنستجرام", facebook: "فيسبوك", telegram: "تليجرام",
+      news: "الأخبار", youtube: "يوتيوب", instagram: "إنستجرام", facebook: "فيسبوك", telegram: "تليجرام", x: "إكس (تويتر)", linkedin: "لينكدإن",
       article: "مقال", video: "فيديو", comment: "تعليق", post: "منشور", message: "رسالة",
       ok: "يعمل", error: "خطأ", skipped: "غير مُعد", never: "لم يُشغّل", notConfigured: "يحتاج إعداد",
-      items: "عنصر", outlets: "منفذ", open: "فتح", flag: "تعليم للمتابعة", noData: "لا توجد بيانات بعد — اضغط «تحديث الآن» لبدء الجمع.",
+      items: "عنصر", outlets: "منفذ", open: "فتح", flag: "تعليم للمتابعة", noData: "لا توجد بيانات بعد — اضغط «تحديث الآن» لبدء الجمع.", noMatch: "لا توجد عناصر تطابق الفلاتر المختارة في هذه الفترة.", activeFilters: "الفلاتر المفعّلة", clearFilters: "مسح الفلاتر", widen: "توسيع الفترة إلى ٣٠ يوماً",
       footnote: "يجمع هذا النظام من مصادر عامة متاحة رسمياً فقط (أخبار جوجل، واجهات يوتيوب وميتا وتليجرام الرسمية). لا تُخزَّن هويات أصحاب التعليقات. تصنيف الاتجاه مؤشّر آلي بالكلمات المفتاحية ويحتاج مراجعة المحلل.",
       reportTitle: "التقرير اليومي لصوت المواطن", reportOpen: "فتح التقرير", reportGen: "إنشاء تقرير اليوم", reportBusy: "جارٍ إعداد التقرير…",
       reportAuto: (t) => `يُنشأ تلقائياً كل يوم الساعة ${t} بتوقيت القاهرة: ماذا قال الناس، الشكاوى المتكررة، والإجراءات المقترحة.`,
@@ -35,17 +35,17 @@
       storiesHint: "Number of outlets carrying the story", engaged: "Most engaged", feed: "Everything collected",
       search: "Search text and sources…", flaggedOnly: "Flagged only", more: "Load more",
       aiReview: "AI review", aiOn: "on", aiOff: "needs Claude key", aiHint: "Claude checks every new item: is it really about Egypt and public finance, and what is its sentiment",
-      navMonitor: "Media monitor", navShield: "MoF Shield",
+      navMonitor: "Media monitor", navMinister: "The Minister", navShield: "MoF Shield", navScanner: "Scanner",
       intlTitle: "Foreign media on Egypt", intlHint: "What foreign and pan-Arab outlets (CNN, Reuters, Bloomberg, BBC, Asharq Al-Awsat…) publish about Egypt's economy and finances", intlAll: "View all", allOrigins: "Local & foreign", local: "Local media", international: "Foreign media", lang_en: "EN", lang_ar: "AR",
       sentFilter: "Sentiment:", all: "All", allPlatforms: "All platforms", allTopics: "All topics", allSent: "All sentiment", allKinds: "All types",
       sortNew: "Newest", sortEng: "Most engaged",
       k_total: "Total mentions", k_24: "Last 24 hours", k_social: "Social reactions", k_neg: "Negative share", k_src: "Distinct sources",
       k_total_sub: "articles, posts, comments", k_24_sub: "new items", k_social_sub: "comments, posts, messages", k_neg_sub: "of classified items", k_src_sub: "outlets, channels, pages",
       negative: "Negative", neutral: "Neutral", positive: "Positive",
-      news: "News", youtube: "YouTube", instagram: "Instagram", facebook: "Facebook", telegram: "Telegram",
+      news: "News", youtube: "YouTube", instagram: "Instagram", facebook: "Facebook", telegram: "Telegram", x: "X (Twitter)", linkedin: "LinkedIn",
       article: "Article", video: "Video", comment: "Comment", post: "Post", message: "Message",
       ok: "OK", error: "Error", skipped: "Not set up", never: "Not run", notConfigured: "Needs setup",
-      items: "items", outlets: "outlets", open: "Open", flag: "Flag for follow-up", noData: "No data yet — press “Run now” to start collecting.",
+      items: "items", outlets: "outlets", open: "Open", flag: "Flag for follow-up", noData: "No data yet — press “Run now” to start collecting.", noMatch: "Nothing matches the selected filters in this period.", activeFilters: "Active filters", clearFilters: "Clear filters", widen: "Widen to 30 days",
       footnote: "Collects only from publicly, officially accessible sources (Google News, official YouTube, Meta and Telegram APIs). Commenter identities are not stored. Sentiment is an automatic keyword indicator and needs analyst review.",
       reportTitle: "Daily Citizen Voice report", reportOpen: "Open report", reportGen: "Generate today's report", reportBusy: "Preparing report…",
       reportAuto: (t) => `Created automatically every day at ${t} Cairo time: what people said, recurring complaints, and recommended actions.`,
@@ -268,13 +268,37 @@
     return p;
   }
   function resetFeed() { state.page = 1; loadFeed(false); }
+  // which filters narrow the feed (so an empty result explains itself instead of saying "run now")
+  function activeFilters() {
+    const out = [];
+    if (state.sent) out.push(t(state.sent));
+    for (const s of ["#forigin", "#fplatform", "#ftopic", "#fkind"]) { const el = $(s); if (el.value) out.push(el.options[el.selectedIndex].text); }
+    if ($("#fq").value) out.push(`“${$("#fq").value}”`);
+    if ($("#fflag").checked) out.push(t("flag"));
+    return out;
+  }
+  function emptyFeed() {
+    const f = activeFilters();
+    if (!f.length) return `<div class="empty">${t("noData")}</div>`;
+    return `<div class="empty">${t("noMatch")}<div style="margin-top:6px;font-size:13px">${t("activeFilters")}: ${f.map(esc).join(" · ")}</div>
+      <div style="margin-top:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <button class="btn ghost small" data-empty="clear">${t("clearFilters")}</button>
+      ${Number(state.days) < 30 ? `<button class="btn ghost small" data-empty="widen">${t("widen")}</button>` : ""}</div></div>`;
+  }
+  $("#feed").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-empty]"); if (!b) return;
+    if (b.dataset.empty === "clear") {
+      ["#forigin", "#fplatform", "#ftopic", "#fkind"].forEach((s) => ($(s).value = "")); $("#fq").value = ""; $("#fflag").checked = false;
+      state.sent = ""; renderSentBar(state.sentCounts); loadAll();
+    } else { state.days = 30; const d = document.querySelector(`[data-days="30"]`); if (d) d.click(); else loadAll(); }
+  });
 
   async function loadFeed(append) {
     const data = await (await fetch("/api/items?" + feedQuery())).json();
     $("#feedCount").textContent = `${fmt(data.total)} ${t("items")}`;
     const html = data.items.map(itemHtml).join("");
     if (append) $("#feed").insertAdjacentHTML("beforeend", html);
-    else $("#feed").innerHTML = html || `<div class="empty">${t("noData")}</div>`;
+    else $("#feed").innerHTML = html || emptyFeed();
     $("#more").hidden = data.page * data.size >= data.total;
   }
 

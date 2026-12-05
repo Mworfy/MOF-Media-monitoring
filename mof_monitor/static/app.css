@@ -28,7 +28,7 @@
   --red: #e5302a;   --orange: #c96a00;   --green: #248a3d;
 
   /* data colours — validated categorical slots, fixed order */
-  --s-news: #2a78d6; --s-youtube: #eb6834; --s-instagram: #1baf7a; --s-facebook: #eda100; --s-telegram: #e87ba4;
+  --s-news: #2a78d6; --s-youtube: #eb6834; --s-instagram: #1baf7a; --s-facebook: #eda100; --s-telegram: #e87ba4; --s-x: #008300; --s-linkedin: #6250d6;
   --neg: #d93b37; --neu: #c7c7cc; --pos: #2a78d6;
   /* legacy aliases used by scripts */
   --steel: var(--tint); --brand: var(--tint); --brand-2: var(--tint); --gold: #b8892b;
@@ -47,7 +47,7 @@
     --axis: rgba(235, 235, 245, 0.25); --ring: rgba(255, 255, 255, 0.06); --chrome: rgba(22, 22, 23, 0.72); --seg-on: #636366;
     --shadow: none; --shadow-pop: 0 10px 40px rgba(0, 0, 0, 0.6), 0 0 0 0.5px rgba(255, 255, 255, 0.12);
     --tint: #4aa3f0; --tint-soft: rgba(74, 163, 240, 0.16); --red: #ff453a; --orange: #ff9f0a; --green: #30d158;
-    --s-news: #3987e5; --s-youtube: #d95926; --s-instagram: #199e70; --s-facebook: #c98500; --s-telegram: #d55181;
+    --s-news: #3987e5; --s-youtube: #d95926; --s-instagram: #199e70; --s-facebook: #c98500; --s-telegram: #d55181; --s-x: #0ca30c; --s-linkedin: #9085e9;
     --neg: #ff453a; --neu: #48484a; --pos: #3987e5;
   }
 }
@@ -58,7 +58,7 @@
   --axis: rgba(235, 235, 245, 0.25); --ring: rgba(255, 255, 255, 0.06); --chrome: rgba(22, 22, 23, 0.72); --seg-on: #636366;
   --shadow: none; --shadow-pop: 0 10px 40px rgba(0, 0, 0, 0.6), 0 0 0 0.5px rgba(255, 255, 255, 0.12);
   --tint: #4aa3f0; --tint-soft: rgba(74, 163, 240, 0.16); --red: #ff453a; --orange: #ff9f0a; --green: #30d158;
-  --s-news: #3987e5; --s-youtube: #d95926; --s-instagram: #199e70; --s-facebook: #c98500; --s-telegram: #d55181;
+  --s-news: #3987e5; --s-youtube: #d95926; --s-instagram: #199e70; --s-facebook: #c98500; --s-telegram: #d55181; --s-x: #0ca30c; --s-linkedin: #9085e9;
   --neg: #ff453a; --neu: #48484a; --pos: #3987e5;
 }
 
@@ -301,3 +301,10 @@ html[lang="en"] .kpi .val { letter-spacing: -0.02em; }
   :root { --sep: rgba(0, 0, 0, 0.4); --ink-2: #3a3a3c; --muted: #545458; }
   .card, .kpis { box-shadow: 0 0 0 1px var(--sep); }
 }
+
+/* beta notice */
+.beta { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; padding: 7px 16px; font-size: 12.5px;
+  color: var(--ink-2); background: color-mix(in srgb, var(--orange) 10%, var(--bg)); border-bottom: 0.5px solid var(--sep); text-align: center; }
+.beta-tag { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--orange);
+  border: 1px solid currentColor; border-radius: 6px; padding: 1px 7px; }
+html[lang="ar"] .beta-en, html[lang="en"] .beta [lang="ar"] { display: none; }

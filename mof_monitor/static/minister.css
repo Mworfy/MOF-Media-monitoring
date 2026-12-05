@@ -1,0 +1,46 @@
+/* Minister page — on top of app.css */
+.tone-card { padding: 20px 22px 22px; }
+.tone-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+.tone-verdict { font-size: 22px; font-weight: 700; line-height: 1.25; margin-top: 2px; }
+html[lang="en"] .tone-verdict { letter-spacing: -0.012em; }
+.tone-verdict .neg { color: var(--red); } .tone-verdict .pos { color: var(--tint); }
+.tone-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); }
+.tone-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.tone-legend i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.tone-legend b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.tonebar { display: flex; gap: 2px; height: 14px; border-radius: 7px; overflow: hidden; background: var(--fill); }
+.tonebar i { display: block; height: 100%; transition: flex-grow .5s var(--ease); cursor: default; }
+.tonebar .neg { background: var(--neg); } .tonebar .neu { background: var(--neu); } .tonebar .pos { background: var(--pos); }
+
+.kpis.k6 { grid-template-columns: repeat(6, 1fr); }
+.kpi.pos .val { color: var(--tint); }
+
+.quotes { list-style: none; margin: 0; padding: 0; }
+.quotes li { padding: 12px 0; border-top: 0.5px solid var(--sep); display: flex; flex-direction: column; gap: 4px; }
+.quotes li:first-child { border-top: 0; padding-top: 2px; }
+.quotes .q { color: var(--ink); line-height: 1.5; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.quotes .meta { color: var(--muted); font-size: 12px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.quotes .meta a { margin-inline-start: auto; }
+
+.orow { display: grid; grid-template-columns: minmax(110px, 36%) 1fr 40px; gap: 10px; align-items: center; padding: 6px; margin-inline: -6px; border-radius: 8px; }
+.orow:hover { background: var(--fill-2); }
+.orow .name { font-size: 13.5px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.orow .bar { display: flex; gap: 2px; height: 12px; }
+.orow .bar i { display: block; height: 100%; }
+.orow .bar i:first-child { border-start-start-radius: 4px; border-end-start-radius: 4px; }
+.orow .bar i:last-child { border-start-end-radius: 4px; border-end-end-radius: 4px; }
+.orow .n { text-align: end; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.voices { display: flex; flex-wrap: wrap; gap: 8px; }
+.voice { border: 0; background: var(--fill-2); border-radius: 12px; padding: 8px 12px; cursor: pointer; text-align: start; display: flex; flex-direction: column; gap: 2px;
+  transition: background-color .15s ease, transform .1s ease-out; }
+.voice:hover { background: var(--fill); } .voice:active { transform: scale(.97); }
+.voice b { font-weight: 600; font-size: 14px; }
+.voice span { font-size: 12px; color: var(--muted); }
+.voice.on { background: var(--tint); color: #fff; } .voice.on span { color: rgba(255,255,255,.8); }
+
+.ref { font-size: 11.5px; padding: 1px 7px; border-radius: 999px; background: var(--fill-2); color: var(--ink-2); }
+.voice-tag { color: var(--tint); font-weight: 500; }
+
+@media (max-width: 1000px) { .kpis.k6 { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 640px) { .kpis.k6 { grid-template-columns: repeat(2, 1fr); } .tone-verdict { font-size: 19px; } }

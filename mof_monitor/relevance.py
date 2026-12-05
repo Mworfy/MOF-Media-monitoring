@@ -4,14 +4,16 @@ Used by the collectors run in app.py and by `python relevance.py --recheck` to r
 """
 import db
 import ai_review
-from analysis import enrich, is_egypt_related
+from analysis import egypt_evidence, enrich, has_strong_topic, is_egypt_related, is_noise_comment
 
-KEEP_UNTAGGED = {"facebook"}   # the Ministry's own pages: every post/comment matters
+KEEP_UNTAGGED = {"facebook", "linkedin"}   # the Ministry's own pages: every post/comment matters
 
 
 def rule_check(it: dict) -> tuple[bool, str]:
     """Rule-based relevance for one enriched item (comments are handled by their parent)."""
-    if not (it["topics"] or it["platform"] in KEEP_UNTAGGED):
+    # general words alone (اقتصاد، المواطن، عجز…) are not enough; a Minister mention always is
+    if not (has_strong_topic(it["topics"]) or it.get("minister_ref") in ("name", "title")
+            or it["platform"] in KEEP_UNTAGGED):
         return False, "no finance topic"
     text = " ".join(filter(None, [it.get("title"), it.get("text")]))
     kind, src = it["kind"], it.get("source_name")
@@ -42,6 +44,11 @@ def filter_new(raw: list[dict]) -> tuple[list[dict], dict, str | None]:
         if it["kind"] == "comment":
             if it.get("parent_url") not in parents_kept | parents_in_db:
                 continue
+            if is_noise_comment(it.get("text") or ""):
+                continue
+            ev = egypt_evidence(it.get("text") or "")
+            if ev["foreign"] and len(ev["foreign"]) > len(ev["egypt"]):
+                continue
             if not (it["topics"] or it["platform"] in KEEP_UNTAGGED):
                 # short reactions often name no topic — keep them; the parent is relevant
                 pass
@@ -67,6 +74,8 @@ def filter_new(raw: list[dict]) -> tuple[list[dict], dict, str | None]:
             if not v:
                 continue
             it["sentiment"], it["sentiment_src"] = v["sentiment"], "ai"
+            if v.get("minister") and v["minister"] != "none":
+                it["minister_sentiment"] = v["minister"]
             if not v["relevant"]:
                 it["hidden"], it["hidden_reason"] = 1, "AI: " + (v["reason"] or "not relevant")
                 if it["kind"] != "comment" and it.get("url"):
@@ -95,18 +104,54 @@ def recheck_stored() -> dict:
         else:
             to_hide.append((it["id"], "rules: " + why))
             hidden["rules"] += 1
+    hidden["noise_comments"] = 0
     for it in rows:
         if it["kind"] == "comment" and it.get("parent_url") not in visible_parents:
             to_hide.append((it["id"], "rules: parent post not relevant"))
             hidden["orphan_comments"] += 1
+        elif it["kind"] == "comment" and is_noise_comment(it.get("text") or ""):
+            to_hide.append((it["id"], "rules: greeting/prayer, no opinion"))
+            hidden["noise_comments"] += 1
+        elif it["kind"] == "comment":
+            ev = egypt_evidence(it.get("text") or "")
+            if ev["foreign"] and len(ev["foreign"]) > len(ev["egypt"]):
+                to_hide.append((it["id"], "rules: comment about another country"))
+                hidden["foreign_comments"] = hidden.get("foreign_comments", 0) + 1
     with db.connect() as c:
         c.executemany("UPDATE items SET hidden = 1, hidden_reason = ? WHERE id = ?", [(r, i) for i, r in to_hide])
     return hidden
+
+
+def backfill_tags() -> int:
+    """Recompute topics, Minister references and public voices for stored items (after config changes)."""
+    import json
+    from analysis import minister_ref, sentiment, tag, voices_in
+    db.init()
+    with db.connect() as c:
+        rows = [dict(r) for r in c.execute("SELECT id, kind, title, text, parent_url, sentiment_src FROM items")]
+        parents = {r[0]: " ".join(filter(None, [r[1], r[2]])) for r in c.execute(
+            "SELECT url, title, text FROM items WHERE kind != 'comment'")}
+    updates = []
+    for r in rows:
+        own = " ".join(filter(None, [r["title"], r["text"]]))
+        ctx = parents.get(r["parent_url"], "") if r["kind"] == "comment" else ""
+        topics, kws = tag(own + " " + ctx)
+        lab, score = sentiment(own)
+        keep_ai = r.get("sentiment_src") == "ai"
+        updates.append((json.dumps(topics, ensure_ascii=False), json.dumps(kws, ensure_ascii=False),
+                        minister_ref(own, ctx), json.dumps(voices_in(own), ensure_ascii=False),
+                        None if keep_ai else lab, None if keep_ai else score, r["id"]))
+    with db.connect() as c:
+        c.executemany("""UPDATE items SET topics=?, keywords=?, minister_ref=?, voices=?,
+                         sentiment=COALESCE(?, sentiment), sentiment_score=COALESCE(?, sentiment_score) WHERE id=?""", updates)
+    return len(updates)
 
 
 if __name__ == "__main__":
     import sys
     from dotenv import load_dotenv
     load_dotenv()
+    if "--backfill" in sys.argv:
+        print("retagged", backfill_tags())
     if "--recheck" in sys.argv:
         print(recheck_stored())

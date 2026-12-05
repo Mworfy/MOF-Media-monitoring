@@ -13,6 +13,7 @@ import concurrent.futures as cf
 import hashlib
 import io
 import json
+import os
 import re
 import socket
 import threading
@@ -31,7 +32,7 @@ from analysis import normalize
 
 ROOT = Path(__file__).parent
 CONFIG = ROOT / "config" / "shield.yaml"
-EVIDENCE = ROOT / "data" / "evidence"
+EVIDENCE = Path(os.environ.get("MOF_DATA_DIR") or (ROOT / "data")) / "evidence"
 LOGO = ROOT / "static" / "logo.png"
 MAX_BYTES = 2_000_000
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36"
@@ -111,7 +112,12 @@ def is_official(host: str, c: dict) -> bool:
     return any(host == s or host.endswith("." + s) for s in al.get("suffixes") or [])
 
 
+_FOREIGN_GOV = re.compile(r"(^|\.)gov\.(?!eg$)[a-z]{2}$|(^|\.)(gouv|gob|go)\.[a-z]{2}$|\.gov$")
+
+
 def is_ignored(host: str, c: dict) -> bool:
+    if _FOREIGN_GOV.search(host):  # other countries' real government sites (mof.gov.iq, mof.gov.ly…)
+        return True
     reg = registered(host)
     return reg in ((c.get("allowlist") or {}).get("ignore") or [])
 
@@ -361,12 +367,91 @@ def resolves(host: str) -> str | None:
         return None
 
 
-def inspect(host: str, url: str | None = None, source: str = "manual") -> dict:
+_FUNNEL = re.compile(r"(lander|preland|landing|claim|refund|compens|tawid|ta3wid|grant|subsid|support|egypt-?gov|gov-?eg|misr|masr)", re.I)
+
+
+def render(url: str) -> tuple[str, bytes] | None:
+    """Load a page in an isolated headless browser (scripts run, downloads blocked) and return
+    (rendered_html, screenshot_png). Used only when the plain HTML has almost no visible text."""
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        return None
+    try:
+        with sync_playwright() as pw:
+            # Use the Mac's installed Google Chrome in a separate, throwaway headless session (no profile,
+            # no cookies); fall back to Playwright's bundled Chromium if it is installed.
+            try:
+                browser = pw.chromium.launch(channel="chrome", headless=True)
+            except Exception:
+                browser = pw.chromium.launch(headless=True)
+            ctx = browser.new_context(
+                user_agent="Mozilla/5.0 (Linux; Android 14; SM-A145F) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Mobile Safari/537.36",
+                viewport={"width": 412, "height": 900}, locale="ar-EG", accept_downloads=False,
+                java_script_enabled=True, service_workers="block")
+            page = ctx.new_page()
+            page.goto(url, wait_until="domcontentloaded", timeout=20000)
+            page.wait_for_timeout(4000)  # let script-built content appear
+            html = page.content()
+            shot = page.screenshot(full_page=True)
+            browser.close()
+            return html, shot
+    except Exception:
+        return None
+
+
+_BLOCKERS = {"infoblox.com": "Infoblox DNS security", "opendns.com": "Cisco Umbrella", "umbrella.com": "Cisco Umbrella",
+             "cloudflare-gateway.com": "Cloudflare Gateway", "zscaler": "Zscaler", "fortiguard": "FortiGuard",
+             "safebrowsing": "Google Safe Browsing", "nextdns": "NextDNS", "quad9": "Quad9"}
+
+
+def _block_page(final_url: str, html: str, host: str) -> str | None:
+    """Recognise a security filter's block page (the request was redirected away from the site)."""
+    fh = (urlparse(final_url).hostname or "").lower()
+    for k, name in _BLOCKERS.items():
+        if k in fh and not fh.endswith(registered(host)):
+            return name
+    low = html[:4000].lower()
+    if ("access denied" in low or "blocked" in low) and ("malicious" in low or "security policy" in low or "phishing" in low) \
+            and not fh.endswith(registered(host)):
+        return "a network security filter"
+    return None
+
+
+_NEWS_MARKERS = re.compile(r'"@type"\s*:\s*"(NewsArticle|NewsMediaOrganization|ReportageNewsArticle|AnalysisNewsArticle)"'
+                           r'|property=["\']og:type["\']\s+content=["\']article|content=["\']article["\']\s+property=["\']og:type'
+                           r'|name=["\']news_keywords|property=["\']article:published_time', re.I)
+
+
+def is_news_site(html: str) -> bool:
+    """News outlets mark their pages as news articles / news organisations (schema.org, Open Graph)."""
+    return bool(html) and len(_NEWS_MARKERS.findall(html[:300000])) >= 1 and _visible_text_len(html) > 800
+
+
+def _visible_text_len(html: str) -> int:
+    t = re.sub(r"<script.*?</script>|<style.*?</style>", " ", html, flags=re.S | re.I)
+    return len(" ".join(re.sub(r"<[^>]+>", " ", t).split()))
+
+
+def urlscan_dom(uuid: str) -> str | None:
+    """Rendered DOM captured by urlscan.io (needs a free URLSCAN_API_KEY)."""
+    key = os.environ.get("URLSCAN_API_KEY", "").strip()
+    if not key or not uuid:
+        return None
+    try:
+        r = requests.get(f"https://urlscan.io/dom/{uuid}/", headers={"API-Key": key}, timeout=20)
+        return r.text if r.status_code == 200 and "<" in r.text[:200] else None
+    except Exception:
+        return None
+
+
+def inspect(host: str, url: str | None = None, source: str = "manual", seed: dict | None = None) -> dict:
+    """seed: what a discovery source already saw (e.g. a urlscan.io capture: title, url, uuid, screenshot)."""
     c = cfg()
     sc = c.get("scoring") or {}
-    res = {"domain": host, "url": url or f"https://{host}", "source": source, "breakdown": [],
-           "score": 0, "status": "watch", "title": None, "final_url": None, "ip": None, "is_up": 0,
-           "indicators": {}, "_html": None}
+    res = {"domain": host, "url": url or (seed or {}).get("url") or f"https://{host}", "source": source,
+           "breakdown": [], "score": 0, "status": "watch", "title": None, "final_url": None, "ip": None,
+           "is_up": 0, "indicators": {}, "_html": None, "_screenshot": None}
 
     if is_official(host, c):
         res.update(status="official", score=0)
@@ -391,77 +476,158 @@ def inspect(host: str, url: str | None = None, source: str = "manual") -> dict:
         except ValueError:
             pass
 
+    # scam ad-funnel address (e.g. /lander/test-eg-preland-misr/)
+    path = urlparse(res["url"]).path + " " + urlparse(res["url"]).query
+    m = _FUNNEL.search(path)
+    if m and len(path.strip()) > 1:
+        add("funnel_url", sc.get("funnel_url", 10), f"scam-funnel style address: {path.strip()[:80]}")
+
     ip = resolves(host)
-    res["ip"] = ip
-    if not ip:
+    res["ip"] = ip or (seed or {}).get("ip")
+    if res["ip"]:
+        res.update(rdap_ip(res["ip"]))
+
+    # ---- get the page: live → rendered → what the discovery source captured
+    html_text, base_url = None, res["url"]
+    if ip:
+        for candidate in [res["url"], f"https://{host}/", f"http://{host}/"]:
+            try:
+                r, body = _get(candidate)
+                if r.status_code < 400 and "html" in r.headers.get("Content-Type", "html"):
+                    page_html = _decode(r, body)
+                    blocker = _block_page(r.url, page_html, host)
+                    if blocker:  # our own network's security filter answered instead of the site
+                        add("security_blocked", sc.get("security_blocked", 15), f"already blocked as malicious by {blocker}")
+                        break
+                    html_text, base_url = page_html, r.url
+                    res["is_up"], res["final_url"] = 1, r.url
+                    break
+            except Exception:
+                continue
+        blocked = any(x["key"] == "security_blocked" for x in res["breakdown"])
+        brand_hint = html_text is not None and any(normalize(x).strip() in normalize(html_text[:60000])
+                                                   for x in (c.get("brand_phrases") or []))
+        need_scan = (html_text is None or _visible_text_len(html_text) < 200 or brand_hint
+                     or source not in ("lookalike", "certificate", "social-link"))
+        if need_scan and not blocked:
+            import scanner
+            sres = scanner.capture(res["url"] if html_text is None else base_url)
+            if sres["ok"] and sres.get("html") and not _block_page(sres.get("final_url") or "", sres["html"], host):
+                html_text, base_url = sres["html"], sres["final_url"]
+                res["is_up"], res["final_url"] = 1, sres["final_url"]
+                res["_scan_id"], res["_screenshot"] = sres["id"], sres.get("screenshot")
+                add("scanned", 0, f"captured by MoF Scanner: {len(sres['requests'])} requests, "
+                                  f"{len(sres['domains'])} domains, server {sres.get('ip') or '?'}")
+    if (html_text is None or _visible_text_len(html_text) < 40) and seed:
+        dom = urlscan_dom(seed.get("uuid"))
+        if dom:
+            html_text = dom
+            add("captured", 0, f"content captured by urlscan.io on {seed.get('time', '')[:10]}")
+        elif seed.get("title"):
+            html_text = f"<html><head><title>{seed['title']}</title></head><body></body></html>"
+            add("captured", 0, f"title captured by urlscan.io on {seed.get('time', '')[:10]} (add URLSCAN_API_KEY for full content)")
+        res["indicators_seed"] = {"urlscan_result": seed.get("result"), "screenshot": seed.get("screenshot"),
+                                  "hosting_country": seed.get("country"), "asn": seed.get("asnname")}
+    res.pop("_scan_id", None) if html_text is None else None
+    if html_text is None:
         res["status"] = "unreachable"
         res["score"] = sum(b["points"] for b in res["breakdown"])
         return res
-    res.update(rdap_ip(ip))
 
-    page = None
-    for candidate in ([url] if url else []) + [f"https://{host}/", f"http://{host}/"]:
-        try:
-            r, body = _get(candidate)
-            if r.status_code < 500 and "html" in r.headers.get("Content-Type", "html"):
-                page = (r, body)
-                break
-        except Exception:
-            continue
-    if not page:
-        res["status"] = "unreachable"
-        res["score"] = sum(b["points"] for b in res["breakdown"])
-        return res
-
-    r, body = page
-    res["is_up"] = 1
-    res["final_url"] = r.url
-    html_text = _decode(r, body)
     res["_html"] = html_text
-    p = _Page()
+    pg = _Page()
     try:
-        p.feed(html_text)
+        pg.feed(html_text)
     except Exception:
         pass
-    res["title"] = p.title.strip()[:200] or None
-    text = " ".join([p.title] + p.text)
+    res["title"] = pg.title.strip()[:200] or None
+    text = " ".join([pg.title] + pg.text)
     norm = normalize(text)
+    title_norm = normalize(pg.title)
 
-    # 30 — logo / branding
-    logo = logo_match(r.url, p.images)
+    # 30 — Ministry logo, or the Ministry's name in the page title / header
+    logo = logo_match(base_url, pg.images) if res["is_up"] else None
     brand = _hits(norm, c.get("brand_phrases") or [])
+    brand_title = [b for b in brand if normalize(b) in title_norm]
     if logo:
         add("logo_or_design", sc.get("logo_or_design", 30), logo)
-    elif brand and (normalize(p.title) and any(normalize(b) in normalize(p.title) for b in brand)):
-        add("logo_or_design", sc.get("logo_or_design", 30) // 2, f"Ministry name in page title: {', '.join(brand[:3])}")
+    elif brand_title:
+        add("logo_or_design", sc.get("logo_or_design", 30), f"Ministry name in page title: {', '.join(brand_title[:3])}")
     elif brand:
-        add("brand_mention", 0, f"mentions: {', '.join(brand[:3])}")
+        add("brand_mention", sc.get("brand_in_text", 15), f"names the Ministry: {', '.join(brand[:3])}")
 
-    # 25 — asks for card / OTP / fees / transfers
-    fields_norm = normalize(" ".join(p.inputs))
+    # 20 — claims to be an official Egyptian government service on a non-government domain
+    claims = _hits(norm, c.get("gov_claims") or [])
+    if claims:
+        add("gov_claim", sc.get("gov_claim", 20), "claims official status: " + ", ".join(claims[:4]))
+
+    # 25 — asks for card / OTP / national ID / fees / transfers
+    fields_norm = normalize(" ".join(pg.inputs))
     sens = _hits(fields_norm, c.get("sensitive_fields") or []) or _hits(norm, [f for f in c.get("sensitive_fields") or [] if len(f) > 6])
     pay = _hits(norm, c.get("payment_hints") or [])
-    if sens or (pay and p.inputs):
-        add("asks_sensitive", sc.get("asks_sensitive", 25), "requests: " + ", ".join((sens + pay)[:5]))
+    if sens or (pay and (pg.inputs or len(pay) >= 2)):
+        add("asks_sensitive", sc.get("asks_sensitive", 25), "requests: " + ", ".join((sens + pay)[:6]))
 
     # 10 — scam wording
     scam = _hits(norm, c.get("scam_phrases") or [])
     if scam:
         add("scam_phrases", sc.get("scam_phrases", 10), ", ".join(scam[:5]))
 
-    res["indicators"] = indicators(text + " " + html_text[:200000], [urljoin(r.url, l) for l in p.links])
+    res["indicators"] = indicators(text + " " + html_text[:200000], [urljoin(base_url, l) for l in pg.links])
+    if res.get("indicators_seed"):
+        res["indicators"].update({k: v for k, v in res.pop("indicators_seed").items() if v})
+    if res.get("_scan_id"):
+        res["indicators"]["scan_id"] = res.pop("_scan_id")
+    # Hosted on a server that already hosts confirmed scam sites (same operator, very likely)
+    srv_ip = res.get("ip")
+    if srv_ip and not srv_ip.startswith(_CDN_PREFIXES):
+        with db.connect() as conn:
+            n_conf = conn.execute("SELECT COUNT(*) FROM sites WHERE ip=? AND domain != ? AND status IN ('unauthorized','review')",
+                                  (srv_ip, host)).fetchone()[0]
+        if n_conf >= 2:
+            add("shared_server", sc.get("shared_server", 15), f"server {srv_ip} also hosts {n_conf} confirmed scam sites")
+    # Same scam kit as a site already confirmed (identical own files, identical page text, or looks the same)
+    if res["indicators"].get("scan_id"):
+        import scanner
+        me = scanner.latest(host)
+        if me:
+            with db.connect() as conn:
+                flagged = {r[0] for r in conn.execute("SELECT domain FROM sites WHERE status='unauthorized' AND domain != ?", (host,))}
+            k = scanner.kit_links(me, flagged)
+            parts = []
+            if k["kit"]:
+                parts.append(f"same kit files as {len(k['kit'])} confirmed scam site(s), e.g. {', '.join(k['kit'][:3])}")
+            if k["page"]:
+                parts.append(f"same page text as {', '.join(k['page'][:3])}")
+            if k["look"]:
+                parts.append(f"looks identical to {', '.join(k['look'][:3])}")
+            if parts:
+                add("same_kit", sc.get("same_kit", 35), "; ".join(parts))
+    # Is the page about EGYPT's ministry? A page naming another country's government stays under watch.
+    from analysis import egypt_evidence
+    ev = egypt_evidence(text)
+    foreign_page = len(ev["foreign"]) > len(ev["egypt"]) + (1 if claims else 0)
+    if foreign_page:
+        add("other_country", 0, "about another country: " + ", ".join(ev["foreign"][:3]))
     score = min(100, sum(b["points"] for b in res["breakdown"]))
     th = sc.get("thresholds") or {}
     res["score"] = score
-    # A label needs more than one independent signal (strategy p.3)
+    # A news outlet reporting on the Ministry is not impersonating it (unless it asks for sensitive data)
+    if is_news_site(html_text) and not any(x["key"] == "asks_sensitive" for x in res["breakdown"]):
+        res["breakdown"].append({"key": "news_site", "points": 0, "evidence": "page is marked as a news article / news outlet"})
+        res["status"] = "media"
+        return res
+    # A label needs more than one independent signal (strategy p.3), and the page must present the Ministry
     signals = sum(1 for b in res["breakdown"] if b["points"] > 0)
-    # ...and the page itself must present the Ministry (logo or name); a look-alike domain with an
-    # ordinary login form (e.g. an unrelated foreign company) stays under watch.
-    brand_on_page = any(b["key"] in ("logo_or_design", "brand_mention") for b in res["breakdown"])
+    brand_on_page = any(b["key"] in ("logo_or_design", "brand_mention", "same_kit") for b in res["breakdown"]) and not foreign_page
+    on_scam_server = any(x["key"] == "shared_server" for x in res["breakdown"])
     if score >= th.get("unauthorized", 80) and signals >= 2 and brand_on_page:
         res["status"] = "unauthorized"
     elif score >= th.get("review", 50) and signals >= 2 and brand_on_page:
         res["status"] = "review"
+    elif on_scam_server and not foreign_page:
+        # same operator's server, but the page (as we can see it) does not use the Ministry's name
+        res["status"] = "linked"
     else:
         res["status"] = "watch"
     return res
@@ -475,6 +641,28 @@ def _event(c, domain, event, detail=""):
 def save(res: dict) -> dict:
     now = db.now_iso()
     html_text = res.pop("_html", None)
+    shot = res.pop("_screenshot", None)
+    with db.connect() as c:
+        prev = c.execute("SELECT indicators FROM sites WHERE domain=?", (res["domain"],)).fetchone()
+    prev_ind = json.loads(prev[0] or "{}") if prev else {}
+    ind = res.setdefault("indicators", {}) or {}
+    for k in ("lookyloo", "urlscan_result", "screenshot"):
+        if prev_ind.get(k) and not ind.get(k):
+            ind[k] = prev_ind[k]
+    if res.get("status") in ("unauthorized", "review") and res.get("is_up") and not ind.get("lookyloo"):
+        import sources
+        link = sources.lookyloo_submit(res.get("final_url") or res.get("url"))
+        if link:
+            ind["lookyloo"] = link
+    res["indicators"] = ind
+    with db.connect() as c:
+        prev_row = c.execute("SELECT status, score, url, title, breakdown FROM sites WHERE domain=?", (res["domain"],)).fetchone()
+    if prev_row and prev_row["status"] in ("unauthorized", "review") and res.get("status") not in ("unauthorized", "review", "official", "media"):
+        # the scam page was captured before; now it is hidden, moved or gone — keep the evidence and the label
+        res["status"], res["score"] = prev_row["status"], prev_row["score"]
+        res["url"], res["title"] = prev_row["url"], prev_row["title"] or res.get("title")
+        res["breakdown"] = json.loads(prev_row["breakdown"] or "[]") + [
+            {"key": "kept", "points": 0, "evidence": "earlier capture kept: the page is now hidden or removed"}]
     with db.connect() as c:
         old = c.execute("SELECT * FROM sites WHERE domain=?", (res["domain"],)).fetchone()
         flagged_at = old["flagged_at"] if old else None
@@ -507,6 +695,15 @@ def save(res: dict) -> dict:
         meta["captured_at"] = now
         meta["sha256"] = hashlib.sha256(html_text.encode()).hexdigest()
         (d / f"{stamp}.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+        if not shot and (res.get("indicators") or {}).get("screenshot"):
+            try:  # urlscan.io's screenshot from when the page was live
+                r = requests.get(res["indicators"]["screenshot"], timeout=20)
+                if r.status_code == 200 and r.headers.get("Content-Type", "").startswith("image/"):
+                    shot = r.content
+            except Exception:
+                pass
+        if shot:
+            (d / f"{stamp}.png").write_bytes(shot)
     return get(res["domain"])
 
 
@@ -595,12 +792,187 @@ def discover_collected(c: dict, days: int = 3) -> dict[str, str]:
     since = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
     out = {}
     with db.connect() as conn:
-        rows = conn.execute("SELECT text, url FROM items WHERE kind IN ('comment','post','message','video') AND collected_at >= ?", (since,)).fetchall()
+        # scam links appear in comments and social posts; news articles, outlets' Telegram posts and video
+        # descriptions mostly link to the outlets' own sites, so they are not used here
+        rows = conn.execute("SELECT text, url FROM items WHERE kind IN ('comment','post') AND collected_at >= ?", (since,)).fetchall()
     for r in rows:
         for m in _URL.findall(r["text"] or ""):
             h = host_of(m)
             if h and not is_ignored(h, c):
                 out.setdefault(h, m if "://" in m else None)
+    return out
+
+
+_CDN_PREFIXES = ("104.16.", "104.17.", "104.18.", "104.19.", "104.20.", "104.21.", "104.22.", "104.23.", "104.24.",
+                 "104.25.", "104.26.", "104.27.", "172.64.", "172.65.", "172.66.", "172.67.", "188.114.", "13.", "18.",
+                 "3.", "52.", "54.", "34.", "35.", "142.250.", "151.101.")
+
+
+_URLSCAN_BUDGET = {"left": 80}
+
+
+def _urlscan_search(q: str, days: int, headers: dict) -> list[dict]:
+    """All hits for a query in the last `days`. Anonymous searches return at most 100 results, so a
+    capped query is re-run one day at a time; with an API key, results are paged instead."""
+    def one(query, after=None):
+        if _URLSCAN_BUDGET["left"] <= 0:
+            return {}
+        _URLSCAN_BUDGET["left"] -= 1
+        params = {"q": query, "size": 100}
+        if after:
+            params["search_after"] = after
+        r = requests.get("https://urlscan.io/api/v1/search/", headers=headers, params=params, timeout=30)
+        if r.status_code == 429:  # hourly limit reached: stop using urlscan for this run
+            _URLSCAN_BUDGET["left"] = 0
+            return {}
+        return r.json() if r.status_code == 200 else {}
+
+    data = one(f"({q}) AND date:>now-{days}d")
+    hits = data.get("results", [])
+    if headers:  # keyed: page through everything
+        pages = 0
+        while data.get("has_more") and hits and pages < 20:
+            data = one(f"({q}) AND date:>now-{days}d", ",".join(str(x) for x in hits[-1]["sort"]))
+            hits += data.get("results", [])
+            pages += 1
+    elif len(hits) >= 100:  # capped: slice by day
+        hits = []
+        for back in range(days, 0, -1):
+            hits += one(f"({q}) AND date:[now-{back}d TO now-{back - 1}d]").get("results", [])
+    return hits
+
+
+def _hit_record(hit: dict) -> dict:
+    pg, task = hit.get("page", {}), hit.get("task", {})
+    return {"url": pg.get("url") or task.get("url"), "title": pg.get("title"), "uuid": hit.get("_id"),
+            "time": task.get("time", ""), "ip": pg.get("ip"), "country": pg.get("country"),
+            "asnname": pg.get("asnname"), "screenshot": hit.get("screenshot"),
+            "result": f"https://urlscan.io/result/{hit.get('_id')}/"}
+
+
+def discover_urlscan(c: dict) -> dict[str, dict]:
+    """Find pages by CONTENT, on any domain, via urlscan.io public scans:
+      1. pages whose title uses the Ministry's name or government / compensation wording;
+      2. PIVOT from what looks like impersonation: every page on the same server (IP) and every page
+         using the same scam address (e.g. /lander/test-eg-preland-misr/) — this is how one campaign's
+         hundreds of throwaway domains are found. Returns host -> capture details (newest scan)."""
+    d = c.get("discovery") or {}
+    days = int(d.get("urlscan_lookback_days", 14))
+    key = os.environ.get("URLSCAN_API_KEY", "").strip()
+    headers = {"API-Key": key} if key else {}
+    _URLSCAN_BUDGET["left"] = 900 if key else int(d.get("urlscan_budget", 80))
+    found: dict[str, dict] = {}
+
+    def take(hits, via):
+        for hit in hits:
+            rec = _hit_record(hit)
+            h = host_of(rec["url"] or "")
+            if not h:
+                continue
+            rec["via"] = via
+            if h not in found or rec["time"] > found[h]["time"]:
+                found[h] = rec
+
+    for q in d.get("urlscan_queries") or []:
+        try:
+            take(_urlscan_search(q, days, headers), "title")
+        except Exception:
+            continue
+
+    # pivots, from captures that look like Egyptian MoF impersonation
+    brand = [normalize(b).strip() for b in c.get("brand_phrases") or []] + [normalize(x).strip() for x in d.get("pivot_titles") or []]
+    seeds = [r for h, r in found.items()
+             if not is_ignored(h, c) and not is_official(h, c) and any(b and b in normalize(r.get("title") or "") for b in brand)]
+    ips = collections_counter(r["ip"] for r in seeds if r.get("ip") and not r["ip"].startswith(_CDN_PREFIXES))
+    paths = collections_counter(urlparse(r["url"]).path for r in seeds if r.get("url") and len(urlparse(r["url"]).path) > 8)
+    for ip, _ in ips.most_common(int(d.get("pivot_max_ips", 6))):
+        try:
+            take(_urlscan_search(f'page.ip:"{ip}"', days, headers), f"same server {ip}")
+        except Exception:
+            pass
+    for path, _ in paths.most_common(int(d.get("pivot_max_paths", 8))):
+        try:
+            take(_urlscan_search(f'page.url:"{path.strip("/")}"', days, headers), f"same address {path}")
+        except Exception:
+            pass
+    return found
+
+
+def collections_counter(it):
+    import collections
+    return collections.Counter(it)
+
+
+def known_campaign_paths(limit: int = 4) -> list[str]:
+    """Scam addresses used by confirmed sites (e.g. /lander/test-eg-preland-misr/), most common first."""
+    with db.connect() as conn:
+        urls = [r[0] for r in conn.execute("SELECT url FROM sites WHERE status IN ('unauthorized','review') AND url IS NOT NULL")]
+    paths = collections_counter(urlparse(u).path for u in urls if len(urlparse(u).path) > 8)
+    return [p for p, n in paths.most_common(limit) if n >= 2]
+
+
+def suspicious_servers(min_confirmed: int = 2) -> dict[str, dict]:
+    """Servers (IPs) that host confirmed scam sites. A big shared host (CDN) is never counted."""
+    with db.connect() as conn:
+        rows = conn.execute("""SELECT ip, COUNT(*) n, SUM(status='unauthorized') unauth, MAX(host_org) org,
+                                      SUM(is_up = 1 AND taken_down_at IS NULL) up
+                               FROM sites WHERE status IN ('unauthorized','review') AND ip IS NOT NULL
+                               GROUP BY ip""").fetchall()
+    out = {}
+    for r in rows:
+        if r["ip"].startswith(_CDN_PREFIXES):
+            continue
+        if r["n"] >= min_confirmed or (r["unauth"] or 0) >= 1:
+            out[r["ip"]] = {"confirmed": r["n"], "unauthorized": r["unauth"] or 0, "org": r["org"], "up": r["up"] or 0}
+    return out
+
+
+def sweep_servers(c: dict) -> dict[str, dict]:
+    """Every domain seen on a suspicious server: OTX passive DNS + HackerTarget + urlscan (budgeted)."""
+    import sources
+    servers = suspicious_servers()
+    out: dict[str, dict] = {}
+    days = int((c.get("discovery") or {}).get("urlscan_lookback_days", 14))
+    key = os.environ.get("URLSCAN_API_KEY", "").strip()
+    for ip in list(servers)[:10]:
+        for h, v in sources.otx_passive_dns(ip).items():
+            out.setdefault(h, v)
+        for hit in _urlscan_search(f'page.ip:"{ip}"', days, {"API-Key": key} if key else {}):
+            rec = _hit_record(hit)
+            h = host_of(rec["url"] or "")
+            if h:
+                rec["via"] = f"urlscan: same server {ip}"
+                out.setdefault(h, rec)
+    for h, v in sources.reverse_ip(list(servers)[:5]).items():
+        out.setdefault(h, v)
+    return out
+
+
+def _title_check_feed(urls: list[str], c: dict, max_new: int = 300) -> dict[str, str]:
+    """Fetch only the <title> of phishing-feed links we have not seen before (plain HTML, no scripts);
+    keep those that use the Ministry's name or Egyptian government wording."""
+    with db.connect() as conn:
+        conn.execute("CREATE TABLE IF NOT EXISTS seen_urls (url TEXT PRIMARY KEY, at TEXT)")
+        seen = {r[0] for r in conn.execute("SELECT url FROM seen_urls")}
+    new = [u for u in urls if u not in seen][:max_new]
+    terms = [normalize(x).strip() for x in (c.get("brand_phrases") or []) + (c.get("gov_claims") or [])[:6]]
+
+    def title_of(u):
+        try:
+            r, body = _get(u, max_bytes=120_000, timeout=8)
+            m = re.search(r"<title[^>]*>([^<]{1,300})", _decode(r, body), re.I)
+            return u, (m.group(1) if m else "")
+        except Exception:
+            return u, ""
+    out = {}
+    with cf.ThreadPoolExecutor(16) as ex:
+        for u, title in ex.map(title_of, new):
+            if title and any(t and t in normalize(title) for t in terms):
+                h = host_of(u)
+                if h:
+                    out[h] = u
+    with db.connect() as conn:
+        conn.executemany("INSERT OR IGNORE INTO seen_urls (url, at) VALUES (?, ?)", [(u, db.now_iso()) for u in new])
     return out
 
 
@@ -615,6 +987,11 @@ def run_scan(full: bool = False) -> dict:
         init()
         c = cfg()
         cands: dict[str, tuple[str | None, str]] = {}
+        seeds: dict[str, dict] = {}
+        state["phase"] = "urlscan"
+        for h, hit in discover_urlscan(c).items():
+            cands.setdefault(h, (hit["url"], "urlscan"))
+            seeds[h] = hit
         state["phase"] = "ct"
         for h in discover_ct(c):
             cands.setdefault(h, (None, "certificate"))
@@ -626,6 +1003,30 @@ def run_scan(full: bool = False) -> dict:
             state["phase"] = "lookalikes"
             for h in discover_combos(c):
                 cands.setdefault(h, (None, "lookalike"))
+        # free sources
+        import sources
+        state["phase"] = "openphish"
+        hinted, feed = sources.openphish()
+        for h, v in hinted.items():
+            cands.setdefault(h, (v["url"], "openphish"))
+        for h, u in _title_check_feed(feed, c).items():
+            cands.setdefault(h, (u, "openphish"))
+        state["phase"] = "phishstats"
+        terms = (c.get("discovery") or {}).get("phishstats_terms") or ["وزارة المالية", "مصر للخدمات المالية", "التعويضات"]
+        for h, v in sources.phishstats(terms).items():
+            cands.setdefault(h, (v["url"], "phishstats"))
+            seeds.setdefault(h, {"url": v["url"], "title": v.get("title"), "ip": v.get("ip"), "time": v.get("time", "")})
+        with db.connect() as conn:
+            flagged = [dict(r) for r in conn.execute(
+                "SELECT domain, ip FROM sites WHERE status IN ('unauthorized','review')")]
+        state["phase"] = "server-sweep"
+        for h, v in sweep_servers(c).items():
+            cands.setdefault(h, (v["url"], "same-server"))
+            if v.get("uuid"):
+                seeds.setdefault(h, v)
+        state["phase"] = "name-families"
+        for h, v in sources.crtsh_families(sources.name_families([f["domain"] for f in flagged])).items():
+            cands.setdefault(h, (v["url"], "name-family"))
         cands = {h: v for h, v in cands.items() if not is_ignored(h, c) and not is_official(h, c)}
         summary["candidates"] = len(cands)
 
@@ -633,14 +1034,30 @@ def run_scan(full: bool = False) -> dict:
         cutoff = (datetime.now(timezone.utc) - timedelta(hours=24)).isoformat()
         with db.connect() as conn:
             recent = {r[0] for r in conn.execute("SELECT domain FROM sites WHERE last_checked >= ?", (cutoff,))}
-        todo = [(h, u, s) for h, (u, s) in cands.items() if h not in recent]
+        # new content finds are always inspected (they may already be gone in a day)
+        todo = [(h, u, s) for h, (u, s) in cands.items() if h not in recent or (s == "urlscan" and not get(h))]
         state["phase"] = f"inspecting {len(todo)}"
+
+        campaign_paths = known_campaign_paths()
 
         def work(t):
             h, u, s = t
             try:
                 before = get(h)
-                after = save(inspect(h, u, s))
+                # keep the address with the best evidence (e.g. /lander/…) instead of a bare home page
+                if before and before.get("url") and len(urlparse(before["url"]).path) > 1:
+                    u = before["url"]
+                    s = before.get("source") or s
+                res = inspect(h, u, s, seeds.get(h))
+                # a bare home page told us little: try the campaign's known scam addresses on the same domain
+                if res["status"] in ("linked", "watch") and res.get("ip") and len(urlparse(u or "/").path) <= 1:
+                    for path in campaign_paths:
+                        probe = inspect(h, f"https://{h}{path}", s, seeds.get(h))
+                        if probe["score"] > res["score"]:
+                            res = probe
+                        if res["status"] in ("unauthorized", "review"):
+                            break
+                after = save(res)
                 return (before or {}).get("status") not in ("unauthorized", "review") and after["status"] in ("unauthorized", "review")
             except Exception:
                 traceback.print_exc()

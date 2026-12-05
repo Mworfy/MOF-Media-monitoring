@@ -28,6 +28,9 @@ Lebanon, Iraq, Gulf states, UK, Nigeria), unrelated topics, spam, prayers/greeti
 sentiment toward the subject: "negative" (complaint, anger, fear, mockery, accusation), "positive"
 (praise, thanks, relief), else "neutral" (news, questions, facts). Read Egyptian dialect and sarcasm.
 
+minister: the item's stance toward the Finance Minister Ahmed Kouchouk personally (كجوك / وزير المالية):
+"positive", "negative", "neutral", or "none" if he is not mentioned or addressed.
+
 reason: max 8 words, only needed when relevant = false.
 Return one result per item, using the item numbers given."""
 
@@ -42,9 +45,10 @@ SCHEMA = {
                     "n": {"type": "integer"},
                     "relevant": {"type": "boolean"},
                     "sentiment": {"type": "string", "enum": ["negative", "neutral", "positive"]},
+                    "minister": {"type": "string", "enum": ["negative", "neutral", "positive", "none"]},
                     "reason": {"type": "string"},
                 },
-                "required": ["n", "relevant", "sentiment", "reason"],
+                "required": ["n", "relevant", "sentiment", "minister", "reason"],
                 "additionalProperties": False,
             },
         }
@@ -114,5 +118,6 @@ def review(items: list[dict], contexts: dict[str, str]) -> tuple[dict[str, dict]
             n = r.get("n")
             if isinstance(n, int) and 1 <= n <= len(chunk):
                 out[chunk[n - 1]["id"]] = {"relevant": bool(r["relevant"]), "sentiment": r["sentiment"],
+                                           "minister": r.get("minister", "none"),
                                            "reason": (r.get("reason") or "")[:120]}
     return out, err

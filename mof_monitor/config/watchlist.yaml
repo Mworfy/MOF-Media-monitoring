@@ -10,27 +10,34 @@ topics:
   ministry:
     label_en: Ministry & Minister
     label_ar: الوزارة والوزير
-    keywords: [وزارة المالية, وزير المالية, المالية المصرية, كجوك, أحمد كجوك, Ministry of Finance, Finance Minister, Kouchouk]
+    keywords: [وزارة المالية, وزير المالية, المالية المصرية, كجوك, أحمد كجوك, احمد كجوك, كوجاك, كوجوك, المجموعة الاقتصادية,
+               Ministry of Finance, Finance Minister, Kouchouk]
   tax:
     label_en: Taxation
     label_ar: الضرائب
-    keywords: [الضرائب, الضرايب, ضريبة, الضريبة, ضريبي, الضريبية, القيمة المضافة, الفاتورة الإلكترونية, الإيصال الإلكتروني, مصلحة الضرائب, tax, VAT, e-invoice]
+    keywords: [الضرائب, الضرايب, ضريبة, الضريبة, ضريبي, الضريبية, الجباية, القيمة المضافة, الفاتورة الإلكترونية, الإيصال الإلكتروني,
+               مصلحة الضرائب, الضرائب العقارية, الضرايب العقارية, التسهيلات الضريبية, حزمة التسهيلات الضريبية, الممولين, المموليين,
+               tax, VAT, e-invoice]
   customs:
     label_en: Customs
     label_ar: الجمارك
     keywords: [الجمارك, جمارك, الجمركية, جمركي, الإفراج الجمركي, مصلحة الجمارك, customs, tariff]
   debt:
-    label_en: Public debt
-    label_ar: الدين العام
-    keywords: [الدين العام, الديون, الدين الخارجي, سندات, صكوك, أذون الخزانة, اذون الخزانة, debt, eurobond, sukuk, treasury bills, bonds, bond, borrowing, default]
+    label_en: Public debt & loans
+    label_ar: الدين العام والقروض
+    keywords: [الدين العام, الديون, الدين الخارجي, سندات, السندات, صكوك, الصكوك, سند المواطن, أذون الخزانة, اذون الخزانة,
+               debt, eurobond, sukuk, treasury bills, bond, bonds, borrowing, default]
   budget:
     label_en: Budget & deficit
     label_ar: الموازنة والعجز
-    keywords: [الموازنة, الموازنة العامة, عجز الموازنة, الفائض الأولي, الإنفاق العام, الإيرادات, الاقتصاد المصري, budget, deficit, primary surplus, revenues, fiscal, economy, economic, GDP, growth]
+    keywords: [الموازنة, الموازنة العامة, عجز الموازنة, العجز الكلي للموازنة, فائض أولي, الفائض الأولي, الإنفاق العام, الإيرادات,
+               إيرادات ومصروفات, موازنة المواطن, الموازنة التشاركية, مخصصات الصحة, مخصصات التعليم, الاقتصاد المصري,
+               budget, deficit, primary surplus, revenues, fiscal, economy, economic, GDP, growth]
   wages:
     label_en: Wages & pensions
     label_ar: الأجور والمعاشات
-    keywords: [المرتبات, مرتبات, الرواتب, الأجور, الحد الأدنى للأجور, العلاوة, المعاشات, معاش, الحزمة الاجتماعية, salaries, wages, pensions, minimum wage]
+    keywords: [المرتبات, مرتبات, الرواتب, الأجور, الحد الأدنى للأجور, العلاوة, المعاشات, معاش, الحزمة الاجتماعية,
+               salaries, wages, pensions, minimum wage]
   subsidies:
     label_en: Subsidies
     label_ar: الدعم
@@ -38,15 +45,60 @@ topics:
   prices:
     label_en: Inflation & FX
     label_ar: التضخم وسعر الصرف
-    keywords: [التضخم, الأسعار, الغلاء, سعر الصرف, الدولار, الجنيه, تعويم, inflation, exchange rate, devaluation, pound, currency, interest rates]
+    keywords: [التضخم, الأسعار, الغلاء, سعر الصرف, الدولار, الجنيه, تعويم, inflation, exchange rate, devaluation, devalues,
+               Egyptian pound, pound, currency, central bank, interest rates]
   imf:
     label_en: IMF, ratings & IFIs
     label_ar: صندوق النقد والتصنيف
-    keywords: [صندوق النقد, البنك الدولي, التصنيف الائتماني, موديز, فيتش, ستاندرد آند بورز, IMF, World Bank, Moody's, Fitch, S&P]
+    keywords: [صندوق النقد, صندوق النقد الدولي, اجتماعات الصندوق, البنك الدولي, التصنيف الائتماني, تصنيف ائتماني, موديز, فيتش,
+               ستاندرد آند بورز, IMF, World Bank, Moody's, Fitch, S&P]
+  assets:
+    label_en: State assets & default fears
+    label_ar: بيع الأصول ومخاوف الإفلاس
+    keywords: [بيع مصر, بيع الأصول, الأصول السيادية, صندوق مصر السيادي, افلاس مصر, إفلاس مصر, التخارج, privatization, asset sale, asset sales, bail-out, bailout]
   investment:
-    label_en: Investment & trade
-    label_ar: الاستثمار والتجارة
-    keywords: [الاستثمار, المستثمرين, الاستثمار الأجنبي, الصادرات, الواردات, investment, investors, FDI, exports, imports]
+    label_en: Investment, exports & SMEs
+    label_ar: الاستثمار والصادرات
+    keywords: [الاستثمار, المستثمرين, دعم المستثمرين, الاستثمار الأجنبي, الصادرات, دعم الصادرات, الواردات,
+               المشروعات الصغيرة والمتوسطة, investment, investors, FDI, exports]
+  # General words: tagged and searchable, but on their own they do NOT make an item relevant
+  general:
+    label_en: General economy
+    label_ar: الاقتصاد العام
+    weak: true
+    keywords: [اقتصاد, الاقتصاد, المواطن, عجز, الدين, قرض, قروض, الدعم, الشفافية, الحوار المجتمعي, الحوار المجتمعى]
+
+# ---------------------------------------------------------------------------
+# The Minister — everything mentioning him goes to the Minister tab
+#   name:  his name or its spellings      title: "وزير المالية" in an Egyptian context
+#   reply: a comment on a post/video that mentions him
+# ---------------------------------------------------------------------------
+minister:
+  name_ar: أحمد كجوك
+  name_en: Ahmed Kouchouk
+  names: [أحمد كجوك, احمد كجوك, كجوك, كوجاك, كوجوك, Ahmed Kouchouk, Kouchouk]
+  titles: [وزير المالية, وزير مالية مصر, Finance Minister, Minister of Finance]
+  # not the current Minister
+  exclude: [وزير المالية السابق, وزير المالية الأسبق, وزراء المالية السابقين, نائب وزير المالية, نائبة وزير المالية,
+            مساعد وزير المالية, مستشار وزير المالية, former finance minister, deputy finance minister]
+
+# ---------------------------------------------------------------------------
+# Public voices (Media 360 list): their PUBLIC statements about these topics are tagged by name
+# ---------------------------------------------------------------------------
+voices:
+  mps:
+    label_ar: نواب البرلمان
+    label_en: Members of Parliament
+    names: [عبد المنعم إمام, عبد المنعم امام, ضياء الدين داود, محمد فؤاد, عبد المنعم عبد العليم, فخري الفقي]
+  media:
+    label_ar: إعلاميون
+    label_en: TV & media
+    names: [إبراهيم عيسى, ابراهيم عيسى, عمرو أديب, عمرو اديب, لميس الحديدي, محمد علي خير, مجدي الجلاد]
+  economists:
+    label_ar: شخصيات عامة واقتصاديون
+    label_en: Public figures & economists
+    names: [نجيب ساويرس, علياء المهدي, هاني جنينة, هاني توفيق, هاني أبو الفتوح, هاني ابو الفتوح, محمود وهبه, علاء بيومي,
+            حسن الصادي, مدحت نافع, Naguib Sawiris]
 
 # ---------------------------------------------------------------------------
 # Egypt relevance (rules). Each item gets Egypt evidence vs foreign evidence.
@@ -59,7 +111,7 @@ topics:
 egypt_markers: [مصر, مصري, مصرية, مصريين, مصريون, المصري, المصرية, المصريين, المصريون, بمصر, لمصر, القاهرة, الجيزة, الإسكندرية, أسيوط, المنصورة, طنطا, الأقصر,
                 أسوان, بورسعيد, الإسماعيلية, دمياط, الفيوم, المنيا, سوهاج, الغردقة, جنيه, الجنيه, كجوك, مدبولي, السيسي,
                 مصلحة الضرائب المصرية, البنك المركزي المصري, البنك الأهلي, بنك مصر, هيئة التأمينات, التأمينات الاجتماعية,
-                بطاقات التموين, منظومة التموين, الضريبة العقارية, الضرائب العقارية, تكافل وكرامة, حياة كريمة, العاصمة الإدارية,
+                بطاقات التموين, منظومة التموين, تكافل وكرامة, حياة كريمة, العاصمة الإدارية,
                 النهارده, دلوقتي, إزاي, ازاي, عايزين, مفيش, كده, بتاعة,
                 Egypt, Egyptian, Egyptians, Cairo, Kouchouk, Madbouly, Sisi, EGP]
 foreign_markers: [نيجيريا, الإمارات, الإماراتي, الإماراتية, دبي, أبوظبي, السعودية, السعودي, الرياض, جدة, الكويت, الكويتي, الكويتية,
@@ -68,7 +120,7 @@ foreign_markers: [نيجيريا, الإمارات, الإماراتي, الإم
                   ليبيا, طرابلس, تونس, التونسي, التونسية, الجزائر, الجزائري, الجزائرية, المغرب, المغربي, المغربية, الرباط,
                   السودان, الخرطوم, اليمن, صنعاء, تركيا, التركي, إيران, الإيراني, الإيرانية, الهند, باكستان, إثيوبيا, كينيا,
                   غانا, جنوب أفريقيا, الولايات المتحدة, الأمريكي, الأمريكية, بريطانيا, البريطاني, فرنسا, ألمانيا, الصين,
-                  روسيا, اليابان, إسبانيا,
+                  روسيا, اليابان, إسبانيا, راه, راهم, بغاو, كلشي, ديال, بزاف, واش, دابا, هاذ, هاذي, هادشي, باراكا, مزيان, ماشي مشكل, وزيرة الاقتصاد والمالية, نادية فتاح, الحكومة المغربية, المغاربة, المغرب الحبيب, المملكة المغربية, كندا, الكندي, الكندية, مونتريال, تورونتو, الملك سلمان, ساما, فلسطين, الفلسطينية, الفلسطيني, غزة, رام الله, السلطة الوطنية,
                   قانون المالية, مجلس الأمة, المجلس الشعبي الوطني, مجلس نواب الشعب, لجنة المال والموازنة, البرلمان العراقي,
                   دينار, الدينار, درهم, الدرهم, ليرة, الليرة, ريال, الريال, تومان,
                   Nigeria, UAE, Emirates, Saudi, Kuwait, Qatar, Bahrain, Oman, Jordan, Lebanon, Iraq, Syria, Tunisia,
@@ -79,23 +131,48 @@ egypt_sources: [اليوم السابع, صدى البلد, المصري الي�
                 أموال الغد, البورصة, مباشر, معلومات مباشر, إكسترا نيوز, القاهرة الإخبارية, "ON", أون, MBC مصر, CBC, الحياة,
                 DMC, دي إم سي, TeN, الشمس, الأسبوع, البوابة, مدى مصر, القاهرة والناس, الكرامة, Ahram Online,
                 Egypt Independent, Daily News Egypt, Egypt Today, Enterprise, CairoScene, Amwal Al Ghad, وزارة المالية المصرية,
-                Ministry of Finance Egypt, mof.gov.eg, الهيئة العامة للاستعلامات, بوابة الوفد, الوفد, المصريون, مصر الآن]
+                Ministry of Finance Egypt, mof.gov.eg, متصدقش, صحيح مصر, Saheeh Masr, الموقف المصري, مزيد - Mazid, مزيد,
+                مدى مصر, Mada Masr, ايكونومي بلس, Economy Plus, EconomyPlus, قناة الشرق, مكملين, قناة مكملين, شبكة رصد, الهيئة العامة للاستعلامات, بوابة الوفد, الوفد, المصريون, مصر الآن]
 
 # ---------------------------------------------------------------------------
 # News — Google News RSS (no API key needed). One query per line.
 # Use site:domain to target specific outlets.
 # ---------------------------------------------------------------------------
 news:
-  lookback: 2d            # Google News "when:" window: 1h, 12h, 1d, 2d, 7d
+  lookback: 7d            # Google News "when:" window: 1h, 12h, 1d, 2d, 7d — searches the past week
   queries_ar:
-    - '"وزارة المالية" مصر'
+    # The Minister and the Ministry
+    - 'كجوك OR كوجاك OR كوجوك'
     - '"وزير المالية" مصر'
-    - 'الضرائب مصر'
+    - '"وزارة المالية" مصر'
+    - '"المجموعة الاقتصادية" مصر'
+    # Taxes & customs
+    - 'الضرائب OR الضرايب OR الجباية مصر'
+    - '"الضرائب العقارية" OR "الضرايب العقارية"'
+    - '"التسهيلات الضريبية" OR الممولين مصر'
     - 'الجمارك مصر'
-    - 'الموازنة العامة مصر'
-    - 'الدين العام مصر'
-    - 'المرتبات المعاشات مصر'
-    - 'صندوق النقد مصر'
+    # Debt, budget & IFIs
+    - '"الدين العام" OR الديون OR قروض مصر'
+    - '"الموازنة العامة" OR "العجز الكلي للموازنة" OR "فائض أولي" مصر'
+    - '"موازنة المواطن" OR "الموازنة التشاركية" OR "سند المواطن"'
+    - '"مخصصات الصحة" OR "مخصصات التعليم" مصر'
+    - '"صندوق النقد الدولي" OR "البنك الدولي" مصر'
+    - '"تصنيف ائتماني" OR موديز OR فيتش مصر'
+    - 'الصكوك OR السندات مصر'
+    # Sensitive narratives
+    - '"بيع مصر" OR "بيع الأصول" OR "الأصول السيادية"'
+    - '"افلاس مصر" OR "إفلاس مصر"'
+    # Wages, subsidies, prices, investment
+    - 'الأجور OR المرتبات OR المعاشات مصر'
+    - 'الدعم OR التموين مصر'
+    - 'التضخم "الاقتصاد المصري"'
+    - '"دعم الصادرات" OR "دعم المستثمرين" OR "المشروعات الصغيرة والمتوسطة" مصر'
+  # Media 360 outlets (Egyptian/Arabic) — searched for the topics below, kept as local coverage
+  outlet_topic_ar: '(كجوك OR "وزير المالية" OR "وزارة المالية" OR الضرائب OR الموازنة OR "الدين العام" OR الجمارك OR "صندوق النقد")'
+  outlet_sites_ar: [madamasr.com, economyplusme.com, alaraby.co.uk, skynewsarabia.com, asharqbusiness.com,
+                    aljazeera.net, alarabiya.net, cnbcarabia.com, arabic.cnn.com, bbc.com/arabic]
+  # Public voices (see "voices" above): '"<name>" + topic' searches
+  voice_topic_ar: '(كجوك OR "وزير المالية" OR "وزارة المالية" OR الضرائب OR الموازنة OR الديون OR "الدين العام" OR الاقتصاد)'
   queries_en:
     - '"Egypt" "Ministry of Finance"'
     - 'Egypt finance minister'
@@ -109,7 +186,7 @@ news:
   international:
     lookback: 7d
     topic: '(economy OR finance OR budget OR debt OR IMF OR tax OR pound OR inflation OR bonds OR "finance minister")'
-    outlets_en: [cnn.com, reuters.com, bloomberg.com, ft.com, bbc.com, apnews.com, aljazeera.com, cnbc.com,
+    outlets_en: [cnn.com, reuters.com, apnews.com, ft.com, bloomberg.com, bbc.com, aljazeera.com, cnbc.com,
                  economist.com, wsj.com, theguardian.com, france24.com, dw.com, nytimes.com, forbes.com,
                  fitchratings.com, moodys.com, spglobal.com, imf.org, worldbank.org, thenationalnews.com, arabnews.com]
     topic_ar: '(اقتصاد OR المالية OR الموازنة OR الديون OR صندوق النقد OR الضرائب OR الجنيه OR التضخم)'
@@ -130,16 +207,37 @@ news:
 # 10,000 free daily quota units; comments cost 1 unit per page.
 # ---------------------------------------------------------------------------
 youtube:
-  lookback_hours: 48
-  max_videos_per_query: 10
+  lookback_hours: 168     # past week
+  max_videos_per_query: 25
   max_comments_per_video: 100
+  # Keyword searches (100 quota units each per run)
   queries:
-    - وزارة المالية
+    - كجوك
     - وزير المالية
     - الضرائب
     - المرتبات والمعاشات
     - الموازنة العامة
-  channels: []            # optional channel IDs (UC...) to always check
+    - الدين العام مصر
+  # Media 360 outlets: their latest uploads are read (1 unit each) and only videos on our topics are kept.
+  # Verified 2026-12-03 by official handle and audience size.
+  channels:
+    - UCwBNa75C_R48KJkp8_dJ33w   # متصدقش @matsda2sh
+    - UC5FHzXZc23j0kdFaHJ836pw   # صحيح مصر @saheehmasr
+    - UCmKDTlaYnwphIFbKKA9UEhQ   # الموقف المصري @almawkef.almasry
+    - UCB1mGgTCaJ5J2wnQF6Mk8sw   # مزيد @mazidnews1
+    - UCxx-W7y5qIoFKHp7W-Efhcw   # قناة الشرق @elsharqtvofficial (linked from elsharq.tv)
+    - UCPr8gMc3g32Z9TcbmenhnPw   # قناة مكملين @mekameleen
+    - UCjx9INQ8thN-m4WV8mlUguQ   # شبكة رصد @rassdnewsn
+    - UCXLPiwE0SMfB4owoNf544bA   # مدى مصر @madamasrvideo
+    - UCQ2BzTiRUbL3z4K22dTB5dg   # العربي الجديد @alarabyar
+    - UCIJXOvggjKtCagMfxvcCzAA   # سكاي نيوز عربية @skynewsarabia (linked from site)
+    - UCfiwzLy-8yKzIbsmZTzxDgw   # الجزيرة @aljazeera
+    - UCCv1Pd24oPErw5S7zJWltnQ   # الجزيرة مباشر @aljazeeramubasher
+    - UCahpxixMCwoANAftn6IxkTg   # العربية @alarabiya
+    - UCsHdPPJXT-yKVTLGkn3DSvQ   # CNBC عربية @cnbcarabiatv
+    - UCxjpGbfoLy6oodYdiyzQE4g   # الشرق بلومبرغ @asharqbusiness
+    - UCelk6aHijZq-GJBBB9YpReA   # BBC News عربي @bbcnewsarabic
+    - UCaG1T_E2kASjSxv_-CCuMLw   # ايكونومي بلس @economyplus (linked from site)
 
 # ---------------------------------------------------------------------------
 # Instagram — needs META_ACCESS_TOKEN + IG_USER_ID in .env.
@@ -165,7 +263,7 @@ facebook:
 # login (python telegram_login.py). Public channel usernames only.
 # ---------------------------------------------------------------------------
 telegram:
-  lookback_hours: 48
+  lookback_hours: 168     # past week
   # Verified 2026-12-01: active public channels. "site" = link published on the outlet's own website.
   channels:
     - ElbaladNews       # صدى البلد — site, 18K
@@ -176,10 +274,46 @@ telegram:
     - AlArabiya         # العربية — 112K (pan-Arab; Egypt filter applies)
     - asharqbusiness    # الشرق بلومبرغ — 19K
     - AsharqNews        # الشرق للأخبار — 3K
+    # Media 360 outlets (verified 2026-12-03)
+    - EconomyPlusEg     # ايكونومي بلس — site, 5.8K
+    - CNBCArabiaTV      # CNBC عربية — 14K
+    - ElsharqTVOfficial # قناة الشرق — site, 1.8K
+    - mekameleen_tv     # قناة مكملين — 10.9K
+    - RassdNewsN        # شبكة رصد — 47K
+
+# ---------------------------------------------------------------------------
+# X (Twitter) — needs X_BEARER_TOKEN (X search requires a paid developer plan). Last 7 days.
+# ---------------------------------------------------------------------------
+x:
+  lookback_hours: 168
+  max_per_query: 100
+  queries:
+    - '(كجوك OR كوجاك OR "أحمد كجوك" OR Kouchouk) -is:retweet'
+    - '("وزير المالية" OR "وزارة المالية") (مصر OR المصري OR المصرية) -is:retweet'
+    - '(الضرائب OR الضرايب OR الجمارك OR "الضرائب العقارية") مصر lang:ar -is:retweet'
+    - '(المعاشات OR المرتبات OR الأجور OR "الحد الأدنى للأجور") مصر lang:ar -is:retweet'
+    - '("الدين العام" OR "صندوق النقد" OR "بيع الأصول") مصر lang:ar -is:retweet'
+
+# ---------------------------------------------------------------------------
+# LinkedIn — the Ministry's own page (Community Management API): LINKEDIN_ACCESS_TOKEN + LINKEDIN_ORG_ID
+# ---------------------------------------------------------------------------
+linkedin:
+  posts: 20
+  comments_per_post: 50
 
 # ---------------------------------------------------------------------------
 # Sentiment (indicative, keyword-based). Add words your team sees often.
 # ---------------------------------------------------------------------------
 sentiment:
-  negative: [غلاء, الغلاء, ظلم, فساد, كارثة, كارثي, أزمة, ازمة, حرامية, سرقة, نصب, فشل, فاشل, خراب, مش قادرين, محدش قادر, معاناة, نار, الأسعار ولعت, جباية, إتاوة, اتاوة, رفض, غضب, مستحيل, ضغوط, حرام, scam, corruption, crisis, failure, outrage, unfair, burden, angry]
-  positive: [شكرا, شكراً, ممتاز, رائع, خطوة جيدة, خطوة ممتازة, تحسن, تسهيلات, حوافز, إنجاز, انجاز, نجاح, برافو, أحسنتم, الحمد لله, تيسير, إعفاء, اعفاء, good step, welcome, improvement, relief, incentive, success, great]
+  negative: [غلاء, الغلاء, ظلم, فساد, كارثة, كارثي, أزمة, ازمة, حرامية, سرقة, نصب, فشل, فاشل, خراب, مش قادرين, محدش قادر, معاناة, نار, الأسعار ولعت, جباية, إتاوة, اتاوة, رفض, غضب, مستحيل, ضغوط, حرام, scam, corruption, crisis, failure, outrage, unfair, burden, angry, كذب, كذبه, كدب, كدابين, حرام عليكم, ارحمونا, أرحمونا, كلام في كلام, مفيش حاجة, تجاهل, الحجز على, بغلا, الغلا, شراهة, شراهه, مش لاقيين, ظلمتونا, حسبي الله, حسبنا الله, يحمله على المواطنين, نصب علينا, مش كفاية, ما تكفيش, متكفيش, زهقنا, خربتوا, خرب, فاشلة, ضحك على الناس, فسده, فسدة, الفاسدين, المفسدين, فاسد, مجرمين, المجرمين, ارحمو, ارحموا, الزور, ارتفاع الاسعار, ارتفاع الأسعار, يثقلون, منه لله, ربنا ينتقم, الخراب, سرقونا, بيسرقوا, نهب, فكسانه, فكسانة, فكس, تافه, تافهة, مضيعة, ملهاش لازمة, مخاوف, انتقادات, انتقاد, تزعج, يزعج, يهدد, تهدد, تثقل, يثقل, أعباء, اعباء, عبء, استياء, شكاوى, احتجاج, احتجاجات, تحذيرات, تعثر, التخلف عن السداد, خفض التصنيف, انهيار, تدهور, ركود, مأزق, سخط, موجة غلاء, concerns, criticism, criticized, threatens, worries, backlash, protest, protests, shortage, default, downgrade, collapse, slump, plunge, turmoil, hardship, strain, squeeze, complaints]
+  positive: [شكرا, شكراً, ممتاز, رائع, خطوة جيدة, خطوة ممتازة, تحسن, تسهيلات, حوافز, إنجاز, انجاز, نجاح, برافو, أحسنتم, الحمد لله, تيسير, إعفاء, اعفاء, good step, welcome, improvement, relief, incentive, success, great, جميل, جميله, جميلة, مفيد, مفيدة, كويس, كويسة, حلو, حلوة, عظيم, عظيمة, محترم]
+  # a positive word right after these counts as negative ("غير مفيد", "مش كويس")
+  negators: [غير, مش, مو, ما, لا, مفيش, بلاش, not, "no", never]
+  # removed before scoring (names of events/initiatives, not opinions)
+  ignore_phrases: [crisis containment, from crisis, مؤتمر شكرا, مؤتمر «شكرًا», مؤتمر شكرًا, مبادرة شكرا, مبادرة «شكرًا», مبادرة شكرًا, شكرا 2, شكرًا ٢]
+
+# Comments that carry no opinion (prayers, greetings, cheers) are hidden unless they also complain or ask
+noise:
+  comment_patterns: [اللهم صل, اللهم صلي, صلى الله عليه وسلم, صلي الله عليه وسلم, عليه افضل الصلاة, تحيا مصر, بالتوفيق,
+                     ربنا يوفقك, ربنا يوفقكم, اجمل لايك, ربنا يحفظ مصر, سبحان الله, الحمد لله رب العالمين, متابع, first, أول تعليق]
+  max_words: 14
